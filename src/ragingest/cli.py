@@ -114,6 +114,26 @@ def crawl(
         console.print(f"[red]✗[/red] {f.url}: {f.error}")
 
 
+@app.command()
+def parse(site: SiteArg) -> None:
+    """Parse saved raw pages into typed layout elements (data/parsed/<site_id>/)."""
+    _bootstrap()
+    from ragingest.stages.parse import parse_site
+
+    report = parse_site(_load_site_or_exit(site), get_settings())
+    table = Table(title=f"Parse report: {report.site_id}  ({report.duration_s:.1f}s)")
+    table.add_column("Metric")
+    table.add_column("Value", justify="right")
+    table.add_row("Documents parsed", f"[green]{report.documents}[/green]")
+    for type_, n in report.elements.most_common():
+        table.add_row(f"  {type_} elements", str(n))
+    table.add_row("Empty documents", str(len(report.empty_documents)))
+    table.add_row("Failed", f"[red]{len(report.failures)}[/red]" if report.failures else "0")
+    console.print(table)
+    for f in report.failures[:10]:
+        console.print(f"[red]✗[/red] {f.url}: {f.error}")
+
+
 def _load_site_or_exit(site: str) -> SiteConfig:
     try:
         return resolve_site(site, get_settings().sites_dir)

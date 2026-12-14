@@ -11,7 +11,7 @@ from ragingest.config.site import SiteConfig
 from ragingest.discovery.robots import ContentSignalRefusedError
 from ragingest.fetch.browser import RenderResult
 from ragingest.stages.crawl import SiteCrawler
-from ragingest.storage.raw_store import RawPageStore
+from ragingest.storage.store import raw_store
 
 PROSE = "<p>" + "Real documentation content about path parameters. " * 20 + "</p>"
 SITEMAP = (
@@ -102,7 +102,7 @@ async def test_full_crawl(settings: Settings) -> None:
     )
     report = await crawler.run()
 
-    saved = {p.url: p for p in RawPageStore(settings.data_dir, "ex")}
+    saved = {p.url: p for p in raw_store(settings.data_dir, "ex")}
     assert set(saved) == {
         "https://ex.com/",
         "https://ex.com/guide",
@@ -143,7 +143,7 @@ async def test_render_that_adds_nothing_keeps_static_html(settings: Settings) ->
     )
     report = await crawler.run()
     assert report.pages_rendered == 0
-    spa = next(p for p in RawPageStore(settings.data_dir, "ex") if p.url.endswith("/spa"))
+    spa = next(p for p in raw_store(settings.data_dir, "ex") if p.url.endswith("/spa"))
     assert "render added no text, kept static" in (spa.render_reason or "")
 
 

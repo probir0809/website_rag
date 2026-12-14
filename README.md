@@ -18,7 +18,7 @@ discover → fetch → parse (layout-aware) → clean → chunk (structure + sem
 | Config, data contracts, CLI, observability (Logfire), pre-flight checks | ✅ |
 | Discovery (sitemap, robots.txt + Content-Signal) & polite async fetching | ✅ |
 | JS rendering only when content needs it (Playwright), with per-page reason | ✅ |
-| Layout-aware HTML parsing (typed element tree) | ⏳ |
+| Layout-aware HTML parsing (typed element tree) | ✅ |
 | Cleaning & de-duplication | ⏳ |
 | Structure-first semantic chunking | ⏳ |
 | Gemini embeddings + Qdrant hybrid indexing (idempotent, incremental) | ⏳ |
@@ -33,6 +33,7 @@ make check                    # verify Qdrant / Gemini / Logfire
 uv run ragingest sites show fastapi_docs
 uv run playwright install chromium-headless-shell   # only needed for JS-rendered sites
 uv run ragingest crawl fastapi_docs                 # → data/raw/fastapi_docs/
+uv run ragingest parse fastapi_docs                 # → data/parsed/fastapi_docs/
 ```
 
 Without uv: `pip install -r requirements.txt && pip install -e .` (Python 3.12+).

@@ -31,7 +31,7 @@ from ragingest.fetch.links import extract_links
 from ragingest.fetch.render_detect import RenderDecision, decide_render, visible_text_chars
 from ragingest.ids import bytes_hash, normalize_url
 from ragingest.models import RawPage, utcnow
-from ragingest.storage.raw_store import RawPageStore
+from ragingest.storage.store import raw_store
 
 
 class PageFailure(BaseModel):
@@ -77,7 +77,7 @@ class SiteCrawler:
         self.settings = settings
         self._transport = transport  # injectable for offline tests
         self._renderer = renderer
-        self.store = RawPageStore(settings.data_dir, site.site_id)
+        self.store = raw_store(settings.data_dir, site.site_id)
         self.report = CrawlReport(site_id=site.site_id)
         self._queue: asyncio.Queue[FrontierItem] = asyncio.Queue()
         self._browser_warned = False
