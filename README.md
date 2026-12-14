@@ -1,0 +1,43 @@
+# ragingest
+
+Production-grade, **layout-aware website ingestion pipeline** for RAG: turn any
+website into a clean, semantically chunked, hybrid-searchable Qdrant index that
+powers a per-website chatbot.
+
+```
+discover → fetch → parse (layout-aware) → clean → chunk (structure + semantic) → embed → Qdrant
+```
+
+> 🚧 Work in progress. Full architecture, design decisions and retrieval
+> benchmarks will land here as the stages are implemented.
+
+## Status
+
+| Stage | State |
+|---|---|
+| Config, data contracts, CLI, observability (Logfire), pre-flight checks | ✅ |
+| Discovery (sitemap, robots.txt + Content-Signal) & polite async fetching | ⏳ |
+| Layout-aware HTML parsing (typed element tree) | ⏳ |
+| Cleaning & de-duplication | ⏳ |
+| Structure-first semantic chunking | ⏳ |
+| Gemini embeddings + Qdrant hybrid indexing (idempotent, incremental) | ⏳ |
+| Retrieval evaluation | ⏳ |
+
+## Quick start
+
+```bash
+cp .env.example .env          # add Gemini + Qdrant keys (free tiers)
+make install                  # uv sync + git hooks
+make check                    # verify Qdrant / Gemini / Logfire
+uv run ragingest sites show fastapi_docs
+```
+
+Without uv: `pip install -r requirements.txt && pip install -e .` (Python 3.12+).
+
+Adding a website = adding one YAML file in [`configs/sites/`](configs/sites/).
+
+## Development
+
+```bash
+make ci      # ruff format/lint + mypy --strict + unit tests
+```

@@ -1,0 +1,66 @@
+[project]
+name = "ragingest"
+version = "0.1.0"
+description = "Production-grade, layout-aware website ingestion pipeline for RAG (crawl → parse → clean → chunk → embed → Qdrant)."
+readme = "README.md"
+authors = [
+    { name = "probir0809", email = "probir123snd@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "google-genai>=3.9.0",
+    "httpx>=0.29.0",
+    "logfire[httpx]>=6.2.0",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.4",
+    "pyyaml>=6.0.4",
+    "qdrant-client>=1.20.1",
+    "typer>=0.29.3",
+]
+
+[project.scripts]
+ragingest = "ragingest.cli:app"
+
+[build-system]
+requires = ["uv_build>=0.13.15,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "mypy>=2.4.1",
+    "pre-commit>=4.7.0",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "ruff>=0.17.7",
+    "types-pyyaml>=6.0.12.20261206",
+]
+
+# ---------------------------------------------------------------- tooling ---
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "PTH", "N"]
+ignore = ["B008"]  # typer uses function calls in defaults by design
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["pydantic.mypy"]
+mypy_path = "src"
+
+[[tool.mypy.overrides]]
+module = ["tests.*"]
+disallow_untyped_defs = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-ra --strict-markers"
+markers = [
+    "integration: needs network / live services (deselect with -m 'not integration')",
+]

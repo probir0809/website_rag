@@ -1,0 +1,43 @@
+# FastAPI documentation — primary demo site.
+# Licensed MIT. robots.txt (checked 2026-12-14) sets no Disallow rules and no
+# Content-Signal values, i.e. it neither grants nor restricts `ai-input` (RAG).
+site_id: fastapi_docs
+name: FastAPI Documentation
+base_url: https://fastapi.tiangolo.com/
+
+# The sitemap lists ~158 English pages. It has no <lastmod>, and pages send no
+# ETag / Last-Modified, so change detection relies on content hashes.
+sitemap_urls:
+  - https://fastapi.tiangolo.com/sitemap.xml
+
+exclude_patterns:
+  # Translated copies. Not in the sitemap, but every page's language switcher
+  # links to them, so link-following would reach them. Codes taken from the
+  # site's switcher on 2026-12-14.
+  - '^https://fastapi\.tiangolo\.com/(de|es|fr|hi|ja|ko|pt|ru|tr|uk|zh|zh-hant)/'
+  # Internal / non-documentation pages with no useful content for Q&A.
+  - '/_llm-test/'
+  - '/translation-banner/'
+  - '/fastapi-people/'
+  - '/management/'
+  - '/newsletter/'
+  # Very long changelog; poor retrieval signal-to-noise. Enable if needed.
+  - '/release-notes/'
+  # Static assets.
+  - '\.(png|jpe?g|gif|svg|ico|css|js|woff2?|zip)$'
+
+crawl:
+  max_pages: 300
+  max_depth: 4
+  concurrency: 4
+  requests_per_second: 2.0
+  render: auto  # static MkDocs site; heuristics should never need a browser here
+
+extraction:
+  # MkDocs Material: all documentation lives in this <article>.
+  content_selectors:
+    - 'article.md-content__inner'
+  remove_selectors:
+    - 'a.headerlink'          # "¶" permalink anchors inside headings
+    - '.md-source-file'       # "last updated" footer
+    - '.md-feedback'          # "was this page helpful?"
