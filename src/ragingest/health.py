@@ -56,9 +56,9 @@ def check_qdrant(settings: Settings) -> CheckResult:
     return _timed("qdrant", probe)
 
 
-def check_gemini(settings: Settings) -> CheckResult:
+def check_gemini(settings: Settings, key_index: int) -> CheckResult:
     def probe() -> str:
-        client = genai.Client(api_key=settings.gemini_api_key.get_secret_value())
+        client = genai.Client(api_key=settings.gemini_api_keys[key_index])
         resp = client.models.embed_content(
             model=settings.embedding_model,
             contents="health check",
@@ -72,7 +72,7 @@ def check_gemini(settings: Settings) -> CheckResult:
             raise ValueError(f"expected {settings.embedding_dim}-dim vector, got {dim}")
         return f"{settings.embedding_model} → {dim}-dim"
 
-    return _timed("gemini", probe)
+    return _timed(f"gemini key {key_index + 1}", probe)
 
 
 def check_logfire(settings: Settings) -> CheckResult:
@@ -86,4 +86,5 @@ def check_logfire(settings: Settings) -> CheckResult:
 
 def run_all(settings: Settings) -> list[CheckResult]:
     with logfire.span("health.run_all"):
-        return [check_qdrant(settings), check_gemini(settings), check_logfire(settings)]
+        gemini = [check_gemini(settings, i) for i in range(len(settings.gemini_api_keys))]
+        return [check_qdrant(settings), *gemini, check_logfire(settings)]

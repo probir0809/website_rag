@@ -27,6 +27,8 @@ class Settings(BaseSettings):
 
     # --- Gemini embeddings ---------------------------------------------------
     gemini_api_key: SecretStr = Field(alias="GEMINI_API_KEY")
+    # Optional fallback key, used when the first is invalid or out of daily quota.
+    gemini_api_key_2: SecretStr | None = Field(default=None, alias="GEMINI_API_KEY2")
     embedding_model: str = Field(default="gemini-embedding-001", alias="EMBEDDING_MODEL")
     # Matryoshka truncation: 768 keeps quality high and the free Qdrant tier roomy.
     embedding_dim: int = Field(default=768, alias="EMBEDDING_DIM", gt=0)
@@ -53,6 +55,12 @@ class Settings(BaseSettings):
     @classmethod
     def _strip_trailing_slash(cls, v: str) -> str:
         return v.rstrip("/")
+
+    @property
+    def gemini_api_keys(self) -> list[str]:
+        """Keys in failover order (GEMINI_API_KEY, then GEMINI_API_KEY2 if set)."""
+        keys = [self.gemini_api_key, self.gemini_api_key_2]
+        return [k.get_secret_value() for k in keys if k and k.get_secret_value().strip()]
 
     @property
     def state_db_path(self) -> Path:

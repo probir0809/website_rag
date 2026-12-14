@@ -23,7 +23,7 @@ discover → fetch → parse (layout-aware) → clean → enrich (image captions
 | Parse/clean evaluation: word recall & precision, structure checks, golden pages, review files | ✅ |
 | Layout-aware image captioning (Gemini vision + section context, cached, SVG rasterised) | ✅ |
 | Structure-first chunking (300–500 tokens, code/tables kept whole, lead-ins kept with what they introduce) | ✅ |
-| Gemini embeddings + Qdrant hybrid indexing (idempotent, incremental) | ⏳ |
+| Gemini embeddings (free-tier paced, cached) + Qdrant hybrid index (dense + BM25, per-site, idempotent) | ✅ |
 | Retrieval evaluation | ⏳ |
 
 ## Quick start
@@ -39,6 +39,8 @@ uv run ragingest parse fastapi_docs                 # → data/parsed/fastapi_do
 uv run ragingest clean fastapi_docs                 # → data/clean/fastapi_docs/
 uv run ragingest enrich fastapi_docs                # → data/enriched/fastapi_docs/
 uv run ragingest chunk fastapi_docs                 # → data/chunks/fastapi_docs/
+uv run ragingest index fastapi_docs                 # → Qdrant Cloud (alias website_rag)
+uv run ragingest search fastapi_docs "How do I declare a path parameter?"
 ```
 
 Without uv: `pip install -r requirements.txt && pip install -e .` (Python 3.12+).

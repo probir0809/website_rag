@@ -206,6 +206,54 @@ def chunk(site: SiteArg) -> None:
     console.print(f"Chunk review files: [bold]{report.review_dir}/[/bold]")
 
 
+@app.command()
+def index(site: SiteArg) -> None:
+    """Embed chunks (Gemini + BM25) and sync them to Qdrant Cloud."""
+    _bootstrap()
+    from ragingest.index.embedder import QuotaExhaustedError
+    from ragingest.stages.index import index_site
+
+    try:
+        report = index_site(_load_site_or_exit(site), get_settings())
+    except (ValueError, QuotaExhaustedError) as exc:
+        console.print(f"[red]{exc}[/red]")
+        raise typer.Exit(code=2) from exc
+    table = Table(title=f"Index report: {report.site_id}  ({report.duration_s:.1f}s)")
+    table.add_column("Metric")
+    table.add_column("Value", justify="right")
+    table.add_row(
+        "Collection", f"{report.collection} (alias {get_settings().qdrant_collection_alias})"
+    )
+    table.add_row("Embedding", f"{report.embedding_model} · {report.embedding_dim}-dim")
+    table.add_row("Documents / chunks", f"{report.documents} / {report.chunks}")
+    table.add_row("Embedded via API", str(report.embedded_via_api))
+    table.add_row("Embedded from cache", str(report.embedded_from_cache))
+    table.add_row("Tokens sent to Gemini", str(report.tokens_sent))
+    table.add_row("Stale points deleted", str(report.stale_deleted))
+    table.add_row("Points for this site", str(report.points_for_site))
+    console.print(table)
+
+
+@app.command()
+def search(
+    site: SiteArg,
+    query: Annotated[str, typer.Argument(help="Question to search for.")],
+    limit: Annotated[int, typer.Option(help="Results to show.")] = 5,
+) -> None:
+    """Hybrid (dense + BM25) search over one site's chunks, to check retrieval."""
+    _bootstrap()
+    from ragingest.stages.index import search_site
+
+    hits = search_site(_load_site_or_exit(site), get_settings(), query, limit)
+    for rank, hit in enumerate(hits, 1):
+        p = hit.payload or {}
+        console.print(
+            f"[bold]{rank}.[/bold] {hit.score:.3f}  {' > '.join(p.get('heading_path', []))}"
+        )
+        console.print(f"   [link]{p.get('section_url')}[/link]")
+        console.print("   " + " ".join(str(p.get("text", "")).split())[:200])
+
+
 def _load_site_or_exit(site: str) -> SiteConfig:
     try:
         return resolve_site(site, get_settings().sites_dir)

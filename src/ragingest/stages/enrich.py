@@ -73,7 +73,7 @@ def render_image_review(records: list[ImageRecord]) -> str:
 async def enrich_site(site: SiteConfig, settings: Settings) -> EnrichReport:
     start = time.perf_counter()
     report = EnrichReport(site_id=site.site_id, caption_model=settings.caption_model)
-    captioner = GeminiCaptioner(settings.gemini_api_key.get_secret_value(), settings.caption_model)
+    captioner = GeminiCaptioner(settings.gemini_api_keys, settings.caption_model)
     cache = CaptionCache(settings.data_dir / "cache" / "captions")
 
     with logfire.span("stage.enrich {site_id}", site_id=site.site_id) as span:

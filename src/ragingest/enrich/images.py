@@ -19,11 +19,11 @@ from typing import Protocol
 
 import httpx
 import logfire
-from google import genai
 from google.genai import errors as genai_errors
 from google.genai import types as genai_types
 from pydantic import BaseModel
 
+from ragingest.gemini import GeminiKeys, key_unusable
 from ragingest.models import CleanDocument, ElementType
 
 PROMPT_VERSION = 1  # bump to invalidate cached captions when the prompt changes
@@ -94,11 +94,9 @@ class Captioner(Protocol):
 
 
 class GeminiCaptioner:
-    def __init__(self, api_key: str, model: str, min_interval_s: float = 6.0) -> None:
+    def __init__(self, api_keys: list[str], model: str, min_interval_s: float = 6.0) -> None:
         self.model = model
-        self._client = genai.Client(
-            api_key=api_key, http_options=genai_types.HttpOptions(timeout=60_000)
-        )
+        self._keys = GeminiKeys(api_keys, timeout_ms=60_000)
         self._interval = min_interval_s  # free-tier friendly pacing (~10 requests/min)
         self._last = 0.0
 
@@ -109,17 +107,21 @@ class GeminiCaptioner:
             temperature=0,
             thinking_config=genai_types.ThinkingConfig(thinking_level="low"),
         )
-        contents: list[genai_types.Part | str] = [
+        contents: list[genai_types.ContentUnion] = [
             genai_types.Part.from_bytes(data=image, mime_type=mime_type),
             PROMPT.format(context=context.render()),
         ]
         for attempt in range(1, MAX_ATTEMPTS + 1):
             await self._pace()
             try:
-                resp = await self._client.aio.models.generate_content(
+                resp = await self._keys.client.aio.models.generate_content(
                     model=self.model, contents=contents, config=config
                 )
             except genai_errors.APIError as exc:
+                if key_unusable(exc):
+                    if self._keys.failover():
+                        continue
+                    raise
                 if exc.code not in RETRYABLE_STATUS or attempt == MAX_ATTEMPTS:
                     raise
                 delay = min(2.0**attempt * 2, 60.0)

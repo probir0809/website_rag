@@ -9,6 +9,7 @@ authors = [
 requires-python = ">=3.12"
 dependencies = [
     "defusedxml>=0.7.1",
+    "fastembed>=0.9.1",
     "google-genai>=3.9.0",
     "httpx>=0.29.0",
     "logfire[httpx]>=6.2.0",
