@@ -229,9 +229,49 @@ def index(site: SiteArg) -> None:
     table.add_row("Embedded via API", str(report.embedded_via_api))
     table.add_row("Embedded from cache", str(report.embedded_from_cache))
     table.add_row("Tokens sent to Gemini", str(report.tokens_sent))
-    table.add_row("Stale points deleted", str(report.stale_deleted))
+    table.add_row("Points uploaded (new/changed)", str(report.points_upserted))
+    table.add_row("Points unchanged", str(report.points_unchanged))
+    table.add_row("Points deleted", str(report.points_deleted))
     table.add_row("Points for this site", str(report.points_for_site))
     console.print(table)
+
+
+@app.command()
+def run(site: SiteArg) -> None:
+    """Run the whole pipeline (crawl → … → index); re-run it to apply site changes."""
+    _bootstrap()
+    from ragingest.discovery.robots import ContentSignalRefusedError, RobotsUnavailableError
+    from ragingest.index.embedder import QuotaExhaustedError
+    from ragingest.stages.pipeline import run_pipeline
+
+    try:
+        report = asyncio.run(run_pipeline(_load_site_or_exit(site), get_settings()))
+    except (ContentSignalRefusedError, RobotsUnavailableError) as exc:
+        console.print(f"[red]Crawl refused:[/red] {exc}")
+        raise typer.Exit(code=3) from exc
+    except (ValueError, QuotaExhaustedError) as exc:
+        console.print(f"[red]{exc}[/red]")
+        raise typer.Exit(code=2) from exc
+
+    crawl, index = report.crawl, report.index
+    assert crawl is not None and index is not None
+    table = Table(title=f"Pipeline: {report.site_id}  ({report.duration_s:.0f}s)")
+    table.add_column("What")
+    table.add_column("Result", justify="right")
+    for status in ("new", "updated", "unchanged", "deleted", "failed"):
+        table.add_row(f"pages {status}", str(crawl.page_status.get(status, 0)))
+    if crawl.deletion_skipped:
+        table.add_row("[yellow]deletion skipped[/yellow]", crawl.deletion_skipped)
+    table.add_row("chunks", str(index.chunks))
+    table.add_row("embedding tokens sent", str(index.tokens_sent))
+    table.add_row(
+        "points uploaded / unchanged / deleted",
+        f"{index.points_upserted} / {index.points_unchanged} / {index.points_deleted}",
+    )
+    table.add_row("stage seconds", ", ".join(f"{k} {v:g}" for k, v in report.stage_seconds.items()))
+    console.print(table)
+    for url, status in list(crawl.changed_urls.items())[:20]:
+        console.print(f"  {status:8} {url}")
 
 
 @app.command()

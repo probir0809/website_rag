@@ -32,7 +32,9 @@ class IndexReport(BaseModel):
     embedded_via_api: int = 0
     embedded_from_cache: int = 0
     tokens_sent: int = 0
-    stale_deleted: int = 0
+    points_upserted: int = 0  # new or changed chunks uploaded
+    points_unchanged: int = 0
+    points_deleted: int = 0  # chunks/pages no longer produced
     points_for_site: int = 0
 
     def save(self, data_dir: Path) -> Path:
@@ -86,7 +88,8 @@ def index_site(site: SiteConfig, settings: Settings) -> IndexReport:
         )
         points = [build_point(c, d, s) for c, d, s in zip(chunks, dense, sparse, strict=True)]
         with logfire.span("qdrant sync"):
-            report.stale_deleted = sync_site(client, report.collection, site.site_id, points)
+            sync = sync_site(client, report.collection, site.site_id, points)
+            report.points_upserted, report.points_unchanged, report.points_deleted = sync
         report.points_for_site = client.count(
             report.collection,
             count_filter=models.Filter(

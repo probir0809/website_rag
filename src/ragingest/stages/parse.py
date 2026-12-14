@@ -45,6 +45,7 @@ def parse_site(site: SiteConfig, settings: Settings) -> ParseReport:
     start = time.perf_counter()
     report = ParseReport(site_id=site.site_id)
     out = parsed_store(settings.data_dir, site.site_id)
+    out.clear()  # fully derived from raw pages: a page deleted by the crawl must go too
 
     qualities: list[PageQuality] = []
     with logfire.span("stage.parse {site_id}", site_id=site.site_id) as span:

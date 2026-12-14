@@ -2,6 +2,7 @@ import pytest
 from qdrant_client import QdrantClient, models
 
 from ragingest.index.qdrant_store import (
+    SyncResult,
     build_point,
     ensure_collection,
     hybrid_search,
@@ -67,19 +68,21 @@ def test_protected_collections_are_never_touched(client: QdrantClient) -> None:
         ensure_collection(client, "enterprise_rag_hybrid", DIM)
 
 
-def test_sync_upserts_idempotently_and_removes_only_this_sites_stale_chunks(
+def test_sync_uploads_only_changes_and_removes_only_this_sites_stale_chunks(
     client: QdrantClient,
 ) -> None:
     name = ensure_collection(client, "website_rag", DIM)
     a = [chunk("a", i, f"alpha {i}") for i in range(3)]
     b = [chunk("b", i, f"beta {i}") for i in range(2)]
-    assert sync_site(client, name, "a", [point(c, 1) for c in a]) == 0
-    assert sync_site(client, name, "b", [point(c, 2) for c in b]) == 0
-    assert sync_site(client, name, "a", [point(c, 1) for c in a]) == 0  # re-run: no change
+    assert sync_site(client, name, "a", [point(c, 1) for c in a]) == SyncResult(3, 0, 0)
+    assert sync_site(client, name, "b", [point(c, 2) for c in b]) == SyncResult(2, 0, 0)
+    # re-run with nothing changed: nothing uploaded, nothing deleted
+    assert sync_site(client, name, "a", [point(c, 1) for c in a]) == SyncResult(0, 3, 0)
     assert ids(client, name, "a") == {c.chunk_id for c in a}
 
     a2 = [a[0], chunk("a", 1, "alpha 1 edited")]  # chunk 1 changed, chunk 2 removed
-    assert sync_site(client, name, "a", [point(c, 1) for c in a2]) == 2
+    result = sync_site(client, name, "a", [point(c, 1) for c in a2])
+    assert result == SyncResult(upserted=1, unchanged=1, deleted=2)
     assert ids(client, name, "a") == {c.chunk_id for c in a2}
     assert ids(client, name, "b") == {c.chunk_id for c in b}  # other site untouched
 

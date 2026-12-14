@@ -5,11 +5,14 @@
   and switched over by moving the alias.
 * Each point holds a dense Gemini vector and a BM25 sparse vector (Qdrant
   applies IDF server-side), and the chunk as payload for answers + citations.
-* Point id = deterministic chunk id: re-running upserts in place. After a sync,
-  points of *that site* that are no longer produced are deleted.
+* Point id = deterministic chunk id. A sync compares with what is stored for
+  *that site*: only new/changed points are uploaded, points no longer produced
+  are deleted, and other sites are never touched.
 """
 
 from __future__ import annotations
+
+from typing import NamedTuple
 
 from qdrant_client import QdrantClient, models
 
@@ -78,21 +81,43 @@ def _site_filter(site_id: str) -> models.Filter:
     )
 
 
+class SyncResult(NamedTuple):
+    upserted: int
+    unchanged: int
+    deleted: int
+
+
+def _stored_hashes(client: QdrantClient, collection: str, site_id: str) -> dict[str, str]:
+    """point id → content_hash for every point of this site already in Qdrant."""
+    stored: dict[str, str] = {}
+    offset: models.ExtendedPointId | None = None
+    while True:
+        points, offset = client.scroll(
+            collection,
+            scroll_filter=_site_filter(site_id),
+            with_payload=["content_hash"],
+            limit=1000,
+            offset=offset,
+        )
+        stored |= {str(p.id): str((p.payload or {}).get("content_hash")) for p in points}
+        if offset is None:
+            return stored
+
+
 def sync_site(
     client: QdrantClient, collection: str, site_id: str, points: list[models.PointStruct]
-) -> int:
-    """Upsert this site's points, delete its points that were not produced; return #deleted."""
+) -> SyncResult:
+    """Make this site's points in Qdrant equal ``points``, uploading only what changed."""
     _check_not_protected(collection)
-    for i in range(0, len(points), UPSERT_BATCH):
-        client.upsert(collection, points=points[i : i + UPSERT_BATCH], wait=True)
-    stale = models.Filter(
-        must=_site_filter(site_id).must,
-        must_not=[models.HasIdCondition(has_id=[p.id for p in points])],
-    )
-    n = client.count(collection, count_filter=stale, exact=True).count
-    if n:
-        client.delete(collection, points_selector=models.FilterSelector(filter=stale), wait=True)
-    return n
+    stored = _stored_hashes(client, collection, site_id)
+    changed = [p for p in points if stored.get(str(p.id)) != (p.payload or {}).get("content_hash")]
+    for i in range(0, len(changed), UPSERT_BATCH):
+        client.upsert(collection, points=changed[i : i + UPSERT_BATCH], wait=True)
+    keep = {str(p.id) for p in points}
+    stale: list[models.ExtendedPointId] = [pid for pid in stored if pid not in keep]
+    if stale:
+        client.delete(collection, points_selector=models.PointIdsList(points=stale), wait=True)
+    return SyncResult(len(changed), len(points) - len(changed), len(stale))
 
 
 def hybrid_search(

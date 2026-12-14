@@ -160,3 +160,77 @@ async def test_content_signal_opt_out_stops_before_fetching(settings: Settings) 
     with pytest.raises(ContentSignalRefusedError):
         await crawler.run()
     assert fetched == ["/robots.txt"]
+
+
+# ---------------------------------------------------------- incremental re-crawl ---
+
+
+def site_handler(pages: dict[str, str | int]) -> httpx.MockTransport:
+    """``pages``: path → HTML body, or an HTTP status code."""
+    urls = "".join(f"<url><loc>https://ex.com{p}</loc></url>" for p in pages)
+    sitemap = f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>'
+
+    def handle(req: httpx.Request) -> httpx.Response:
+        if req.url.path == "/robots.txt":
+            return httpx.Response(200, text="User-agent: *\n")
+        if req.url.path == "/sitemap.xml":
+            return httpx.Response(200, text=sitemap)
+        body = pages.get(req.url.path, 404)
+        if isinstance(body, int):
+            return httpx.Response(body)
+        return httpx.Response(200, html=f"<main>{PROSE}{body}</main>")
+
+    return httpx.MockTransport(handle)
+
+
+async def crawl(settings: Settings, pages: dict[str, str | int], **crawl_cfg: object):  # type: ignore[no-untyped-def]
+    site = make_site(follow_links=False, **crawl_cfg)
+    crawler = SiteCrawler(site, settings, transport=site_handler(pages), renderer=FakeRenderer())
+    return await crawler.run()
+
+
+def stored(settings: Settings) -> set[str]:
+    return {p.url.removeprefix("https://ex.com") for p in raw_store(settings.data_dir, "ex")}
+
+
+BASE: dict[str, str | int] = {"/a": "a", "/b": "b", "/c": "c", "/d": "d"}
+
+
+async def test_recrawl_reports_new_updated_unchanged(settings: Settings) -> None:
+    first = await crawl(settings, BASE)
+    assert first.page_status == {"new": 4}
+
+    second = await crawl(settings, {**BASE, "/b": "b edited", "/e": "e"})
+    assert second.page_status == {"unchanged": 3, "updated": 1, "new": 1}
+    assert second.changed_urls == {"https://ex.com/b": "updated", "https://ex.com/e": "new"}
+
+
+async def test_pages_removed_from_the_site_are_deleted(settings: Settings) -> None:
+    await crawl(settings, BASE)
+    pages = {**BASE, "/c": 404}  # gone (404)
+    del pages["/d"]  # no longer in the sitemap at all
+    report = await crawl(settings, pages)
+    assert stored(settings) == {"/a", "/b"}
+    assert report.page_status["deleted"] == 2
+    assert report.changed_urls["https://ex.com/d"] == "deleted"
+
+
+async def test_failed_fetch_keeps_the_previous_copy(settings: Settings) -> None:
+    await crawl(settings, BASE)
+    report = await crawl(settings, {**BASE, "/c": 503})  # site hiccup, not a removal
+    assert stored(settings) == {"/a", "/b", "/c", "/d"}
+    assert report.page_status["failed"] == 1 and "deleted" not in report.page_status
+
+
+async def test_no_deletion_when_crawl_was_cut_short_by_max_pages(settings: Settings) -> None:
+    await crawl(settings, BASE)
+    report = await crawl(settings, BASE, max_pages=2)
+    assert stored(settings) == {"/a", "/b", "/c", "/d"}
+    assert report.deletion_skipped and "max_pages" in report.deletion_skipped
+
+
+async def test_no_mass_deletion_when_most_pages_vanish(settings: Settings) -> None:
+    await crawl(settings, BASE)
+    report = await crawl(settings, {"/a": "a"})  # e.g. a broken sitemap
+    assert stored(settings) == {"/a", "/b", "/c", "/d"}
+    assert report.deletion_skipped and "3 of 4" in report.deletion_skipped

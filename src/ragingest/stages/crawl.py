@@ -30,7 +30,7 @@ from ragingest.fetch.http import FetchError, HttpFetcher, HttpResult
 from ragingest.fetch.links import extract_links
 from ragingest.fetch.render_detect import RenderDecision, decide_render, visible_text_chars
 from ragingest.ids import bytes_hash, normalize_url
-from ragingest.models import RawPage, utcnow
+from ragingest.models import PageStatus, RawPage, utcnow
 from ragingest.storage.store import raw_store
 
 
@@ -55,6 +55,10 @@ class CrawlReport(BaseModel):
     skipped_urls: dict[str, str] = Field(default_factory=dict)  # url → reason
     frontier_rejected: Counter[str] = Field(default_factory=Counter)
     failures: list[PageFailure] = Field(default_factory=list)
+    # Compared with the previous crawl: new / updated / unchanged / failed / deleted.
+    page_status: Counter[str] = Field(default_factory=Counter)
+    changed_urls: dict[str, str] = Field(default_factory=dict)  # url → new/updated/deleted
+    deletion_skipped: str | None = None  # why missing pages were *not* deleted
 
     def save(self, data_dir: Path) -> Path:
         folder = data_dir / "reports" / self.site_id
@@ -81,6 +85,8 @@ class SiteCrawler:
         self.report = CrawlReport(site_id=site.site_id)
         self._queue: asyncio.Queue[FrontierItem] = asyncio.Queue()
         self._browser_warned = False
+        self._previous: dict[str, str] = {}  # url → html_hash from the last crawl
+        self._saved: set[str] = set()
 
     # ------------------------------------------------------------------ run ---
     async def run(self) -> CrawlReport:
@@ -88,6 +94,7 @@ class SiteCrawler:
         crawl = self.site.crawl
         limits = httpx.Limits(max_connections=crawl.concurrency * 2)
         with logfire.span("stage.crawl {site_id}", site_id=self.site.site_id) as span:
+            self._previous = {page.url: page.html_hash for page in self.store}
             async with (
                 httpx.AsyncClient(
                     limits=limits, timeout=crawl.timeout_seconds, transport=self._transport
@@ -109,6 +116,9 @@ class SiteCrawler:
                     w.cancel()
                 await asyncio.gather(*workers, return_exceptions=True)
                 self.report.frontier_rejected = frontier.rejected
+            if self.report.failures:
+                self.report.page_status[PageStatus.FAILED] = len(self.report.failures)
+            self._delete_missing(frontier)
 
             self.report.finished_at = utcnow()
             self.report.duration_s = round(time.perf_counter() - start, 2)
@@ -117,6 +127,7 @@ class SiteCrawler:
                     "pages_saved": self.report.pages_saved,
                     "pages_rendered": self.report.pages_rendered,
                     "failures": len(self.report.failures),
+                    **{f"pages_{k}": v for k, v in self.report.page_status.items()},
                     "duration_s": self.report.duration_s,
                 }
             )
@@ -201,6 +212,8 @@ class SiteCrawler:
                 render_metrics=decision.metrics,
             )
             self.store.save(page)
+            self._saved.add(page.url)
+            self._record_status(page)
             self.report.pages_saved += 1
             self.report.html_bytes += len(html)
             if rendered:
@@ -221,6 +234,44 @@ class SiteCrawler:
             if self.site.crawl.follow_links and item.depth < self.site.crawl.max_depth:
                 for link in extract_links(html, res.final_url):
                     self._enqueue(frontier, link, depth=item.depth + 1, source="link")
+
+    # --------------------------------------------------------- change tracking ---
+    def _record_status(self, page: RawPage) -> None:
+        old = self._previous.get(page.url)
+        if old is None:
+            status = PageStatus.NEW
+        elif old == page.html_hash:
+            status = PageStatus.UNCHANGED
+        else:
+            status = PageStatus.UPDATED
+        self.report.page_status[status] += 1
+        if status is not PageStatus.UNCHANGED:
+            self.report.changed_urls[page.url] = status
+
+    def _delete_missing(self, frontier: Frontier) -> None:
+        """Drop stored pages the site no longer has; keep those that merely failed."""
+        failed = {f.url for f in self.report.failures}
+        missing = [u for u in self._previous if u not in self._saved and u not in failed]
+        if not missing:
+            return
+        if frontier.rejected["max_pages"]:
+            skip = "crawl stopped at max_pages; unreached pages may still exist"
+        elif len(missing) * 2 > len(self._previous):
+            skip = (
+                f"{len(missing)} of {len(self._previous)} known pages would be deleted; "
+                "looks like a broken crawl, not a site change"
+            )
+        else:
+            skip = None
+        if skip:
+            self.report.deletion_skipped = skip
+            logfire.warn("Not deleting {n} missing pages: {reason}", n=len(missing), reason=skip)
+            return
+        for url in missing:
+            self.store.path_for(url).unlink(missing_ok=True)
+            self.report.changed_urls[url] = PageStatus.DELETED
+            self.report.page_status[PageStatus.DELETED] += 1
+            logfire.info("Deleted {url}: no longer on the site", url=url)
 
     def _skip_reason(self, res: HttpResult, frontier: Frontier) -> str | None:
         final = normalize_url(res.final_url)
