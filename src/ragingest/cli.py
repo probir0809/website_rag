@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import asyncio
+from collections import Counter
 from typing import Annotated
 
 import typer
@@ -9,7 +11,7 @@ from pydantic import ValidationError
 from rich.console import Console
 from rich.table import Table
 
-from ragingest.config import get_settings, resolve_site
+from ragingest.config import RenderMode, SiteConfig, get_settings, resolve_site
 from ragingest.observability import setup_observability
 
 app = typer.Typer(
@@ -55,6 +57,71 @@ def check() -> None:
         raise typer.Exit(code=1)
 
 
+@app.command()
+def crawl(
+    site: SiteArg,
+    max_pages: Annotated[int | None, typer.Option(help="Override crawl.max_pages.")] = None,
+    render: Annotated[
+        RenderMode | None, typer.Option(help="Override crawl.render (auto|always|never).")
+    ] = None,
+    follow_links: Annotated[
+        bool | None, typer.Option("--follow-links/--no-follow-links", help="Override.")
+    ] = None,
+) -> None:
+    """Discover and fetch a site's pages into data/raw/<site_id>/."""
+    _bootstrap()
+    from ragingest.discovery.robots import ContentSignalRefusedError, RobotsUnavailableError
+    from ragingest.stages.crawl import crawl_site
+
+    settings = get_settings()
+    cfg = _load_site_or_exit(site)
+    overrides = {
+        k: v
+        for k, v in {"max_pages": max_pages, "render": render, "follow_links": follow_links}.items()
+        if v is not None
+    }
+    if overrides:
+        cfg = cfg.model_copy(update={"crawl": cfg.crawl.model_copy(update=overrides)})
+
+    try:
+        report = asyncio.run(crawl_site(cfg, settings))
+    except (ContentSignalRefusedError, RobotsUnavailableError) as exc:
+        console.print(f"[red]Crawl refused:[/red] {exc}")
+        raise typer.Exit(code=3) from exc
+
+    table = Table(title=f"Crawl report: {cfg.site_id}  ({report.duration_s:.1f}s)")
+    table.add_column("Metric")
+    table.add_column("Value", justify="right")
+    table.add_row("URLs in sitemap(s)", str(report.sitemap_urls))
+    table.add_row("Pages saved", f"[green]{report.pages_saved}[/green]")
+    table.add_row("  static HTML", str(report.pages_static))
+    table.add_row("  rendered with JS", str(report.pages_rendered))
+    table.add_row("Raw HTML", f"{report.html_bytes / 1e6:.1f} MB")
+    for reason, n in Counter(report.skipped_urls.values()).most_common():
+        table.add_row(f"Skipped: {reason}", str(n))
+    for reason, n in report.frontier_rejected.most_common():
+        table.add_row(f"Not queued: {reason}", str(n))
+    table.add_row("Failed", f"[red]{len(report.failures)}[/red]" if report.failures else "0")
+    console.print(table)
+
+    reasons = Table(title="Render decisions")
+    reasons.add_column("Reason")
+    reasons.add_column("Pages", justify="right")
+    for reason, n in report.render_reasons.most_common():
+        reasons.add_row(reason, str(n))
+    console.print(reasons)
+    for f in report.failures[:10]:
+        console.print(f"[red]✗[/red] {f.url}: {f.error}")
+
+
+def _load_site_or_exit(site: str) -> SiteConfig:
+    try:
+        return resolve_site(site, get_settings().sites_dir)
+    except (FileNotFoundError, ValueError, ValidationError) as exc:
+        console.print(f"[red]Invalid site config:[/red] {exc}")
+        raise typer.Exit(code=2) from exc
+
+
 @sites_app.command("list")
 def sites_list() -> None:
     """List configured websites."""
@@ -72,13 +139,7 @@ def sites_list() -> None:
 @sites_app.command("show")
 def sites_show(site: SiteArg) -> None:
     """Validate a site config and print it with all defaults resolved."""
-    settings = get_settings()
-    try:
-        cfg = resolve_site(site, settings.sites_dir)
-    except (FileNotFoundError, ValueError, ValidationError) as exc:
-        console.print(f"[red]Invalid site config:[/red] {exc}")
-        raise typer.Exit(code=2) from exc
-    console.print_json(cfg.model_dump_json())
+    console.print_json(_load_site_or_exit(site).model_dump_json())
 
 
 if __name__ == "__main__":

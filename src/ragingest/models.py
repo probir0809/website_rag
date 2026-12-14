@@ -46,8 +46,7 @@ class RawPage(_Contract):
     elapsed_ms: float
     rendered: bool = False  # True if a headless browser executed JS
     render_reason: str | None = None  # why we did / didn't render (auditable)
-    etag: str | None = None
-    last_modified: str | None = None
+    render_metrics: dict[str, float | int | str] = Field(default_factory=dict)
 
 
 # --------------------------------------------------------------------- parse ---
