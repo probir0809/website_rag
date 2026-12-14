@@ -1,0 +1,64 @@
+<!doctype html>
+<!-- source: https://fastapi.tiangolo.com/ai-development/ (fetched 2026-12-14) -->
+<html lang="en"><head><title>Develop with AI - FastAPI</title></head><body>
+<article class="md-content__inner md-typeset">
+                
+                  
+
+  
+  
+
+
+<h1 id="develop-with-ai">Develop with AI<a class="headerlink" href="#develop-with-ai" title="Permanent link">¶</a></h1>
+<p>FastAPI includes an official <strong>agent skill</strong>, bundled with the Python package, with guidance for the version installed in your project.</p>
+<h2 id="install-the-skill">Install the skill<a class="headerlink" href="#install-the-skill" title="Permanent link">¶</a></h2>
+<p>After <a href="../tutorial/#install-fastapi">installing FastAPI</a>, run <a href="https://library-skills.io/use/">Library Skills</a> from your project directory:</p>
+<div class="highlight"><pre><span></span><code><span id="__span-0-1">uvx<span class="w"> </span>library-skills
+</span></code></pre></div>
+<p>Select the FastAPI skill and <code>.agents/skills</code> for Codex and most agents, or <code>.claude/skills</code> for Claude Code. You can select both.</p>
+<p>Your agent can then use the skill automatically when working on FastAPI code.</p>
+<h3 id="install-without-prompts">Install without prompts<a class="headerlink" href="#install-without-prompts" title="Permanent link">¶</a></h3>
+<p>For agents and scripts, select the FastAPI skill without interactive prompts:</p>
+<div class="highlight"><pre><span></span><code><span id="__span-1-1">uvx<span class="w"> </span>library-skills<span class="w"> </span>install<span class="w"> </span>--skill<span class="w"> </span>fastapi<span class="w"> </span>--yes
+</span></code></pre></div>
+<p>For Claude Code, add <code>--claude</code> to also install it in <code>.claude/skills</code>:</p>
+<div class="highlight"><pre><span></span><code><span id="__span-2-1">uvx<span class="w"> </span>library-skills<span class="w"> </span>install<span class="w"> </span>--skill<span class="w"> </span>fastapi<span class="w"> </span>--yes<span class="w"> </span>--claude
+</span></code></pre></div>
+<h2 id="configure-your-app">Configure your app<a class="headerlink" href="#configure-your-app" title="Permanent link">¶</a></h2>
+<p>Configure the <a href="../fastapi-cli/#configure-the-app-entrypoint-in-pyproject-toml">app entrypoint</a> in <code>pyproject.toml</code> so FastAPI tools can find your app:</p>
+<div class="highlight"><pre><span></span><code><span id="__span-3-1"><span class="k">[tool.fastapi]</span>
+</span><span id="__span-3-2"><span class="n">entrypoint</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"main:app"</span>
+</span></code></pre></div>
+<p>Use your app's module and variable name. Here, <code>main:app</code> refers to the <code>app</code> object in <code>main.py</code>.</p>
+<h2 id="run-your-app">Run your app<a class="headerlink" href="#run-your-app" title="Permanent link">¶</a></h2>
+<p>Use the <a href="../fastapi-cli/">FastAPI CLI</a> for local development:</p>
+<div class="highlight"><pre><span></span><code><span id="__span-4-1">uv<span class="w"> </span>run<span class="w"> </span>fastapi<span class="w"> </span>dev
+</span></code></pre></div>
+<p>For production, use <code>uv run fastapi run</code>.</p>
+<h2 id="generate-an-sdk">Generate an SDK<a class="headerlink" href="#generate-an-sdk" title="Permanent link">¶</a></h2>
+<p>For frontend and API client development, see <a href="../advanced/generate-clients/">Generating SDKs</a>.</p>
+<h2 id="deploy-your-app">Deploy your app<a class="headerlink" href="#deploy-your-app" title="Permanent link">¶</a></h2>
+<p>To deploy to <a href="../deployment/fastapicloud/">FastAPI Cloud</a>, the official managed deployment platform from the FastAPI team:</p>
+<div class="highlight"><pre><span></span><code><span id="__span-5-1">uv<span class="w"> </span>run<span class="w"> </span>fastapi<span class="w"> </span>deploy
+</span></code></pre></div>
+<p>You can also <a href="../deployment/manually/">deploy manually</a> to another cloud provider or your own server.</p>
+<h2 id="agent-plugins">Agent plugins<a class="headerlink" href="#agent-plugins" title="Permanent link">¶</a></h2>
+<p>The <a href="https://fastapicloud.com/docs/other-resources/coding-agent-plugins/">FastAPI Cloud plugins for Codex and Claude Code</a> include instructions to create projects and use the library skills bundled with your dependencies. They are useful even if you don't use FastAPI Cloud.</p>
+<p>They also cover FastAPI Cloud deployment, logs, and environment variables.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+</body></html>

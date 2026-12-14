@@ -1,0 +1,521 @@
+<!doctype html>
+<!-- source: https://fastapi.tiangolo.com/reference/uploadfile/ (fetched 2026-12-14) -->
+<html lang="en"><head><title>UploadFile class - FastAPI</title></head><body>
+<article class="md-content__inner md-typeset">
+                
+                  
+
+  
+  
+
+
+<h1 id="uploadfile-class"><code>UploadFile</code> class<a class="headerlink" href="#uploadfile-class" title="Permanent link">¶</a></h1>
+<details>
+<summary>AI coding agents</summary>
+<p>Use the official FastAPI skill for your installed version. Install it from your project directory:</p>
+<div class="highlight"><pre><span></span><code><span id="__span-0-1">uvx<span class="w"> </span>library-skills
+</span></code></pre></div>
+<p>See <a href="../../ai-development/">Develop with AI</a>.</p>
+</details>
+<p>You can define <em>path operation function</em> parameters to be of the type <code>UploadFile</code> to receive files from the request.</p>
+<p>You can import it directly from <code>fastapi</code>:</p>
+<div class="highlight"><pre><span></span><code><span id="__span-1-1"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">UploadFile</span>
+</span></code></pre></div>
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="fastapi.UploadFile" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <span class="doc doc-object-name doc-class-name">fastapi.UploadFile</span>
+
+
+<a href="#fastapi.UploadFile" class="headerlink" title="Permanent link">¶</a></h2>
+<div class="doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><span class="nf">UploadFile</span><span class="p">(</span><span class="n">file</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">filename</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">headers</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents first">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="starlette.datastructures.UploadFile">UploadFile</span></code></p>
+
+
+
+        <p>A file uploaded in a request.</p>
+<p>Define it as a <em>path operation function</em> (or dependency) parameter.</p>
+<p>If you are using a regular <code>def</code> function, you can use the <code>upload_file.file</code>
+attribute to access the raw standard Python file (blocking, not async), useful and
+needed for non-async code.</p>
+<p>Read more about it in the
+<a href="https://fastapi.tiangolo.com/tutorial/request-files/">FastAPI docs for Request Files</a>.</p>
+<h4 id="fastapi.UploadFile--example">Example<a class="headerlink" href="#fastapi.UploadFile--example" title="Permanent link">¶</a></h4>
+<div class="highlight"><pre><span></span><code><span id="__span-0-1"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Annotated</span>
+</span><span id="__span-0-2">
+</span><span id="__span-0-3"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">FastAPI</span><span class="p">,</span> <span class="n">File</span><span class="p">,</span> <span class="n">UploadFile</span>
+</span><span id="__span-0-4">
+</span><span id="__span-0-5"><span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
+</span><span id="__span-0-6">
+</span><span id="__span-0-7">
+</span><span id="__span-0-8"><span class="nd">@app</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"/files/"</span><span class="p">)</span>
+</span><span id="__span-0-9"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">create_file</span><span class="p">(</span><span class="n">file</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">bytes</span><span class="p">,</span> <span class="n">File</span><span class="p">()]):</span>
+</span><span id="__span-0-10">    <span class="k">return</span> <span class="p">{</span><span class="s2">"file_size"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">file</span><span class="p">)}</span>
+</span><span id="__span-0-11">
+</span><span id="__span-0-12">
+</span><span id="__span-0-13"><span class="nd">@app</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"/uploadfile/"</span><span class="p">)</span>
+</span><span id="__span-0-14"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">create_upload_file</span><span class="p">(</span><span class="n">file</span><span class="p">:</span> <span class="n">UploadFile</span><span class="p">):</span>
+</span><span id="__span-0-15">    <span class="k">return</span> <span class="p">{</span><span class="s2">"filename"</span><span class="p">:</span> <span class="n">file</span><span class="o">.</span><span class="n">filename</span><span class="p">}</span>
+</span></code></pre></div>
+
+
+
+
+
+
+
+
+                  <details class="mkdocstrings-source">
+                    <summary>Source code in <code>starlette/datastructures.py</code></summary>
+                    <div class="highlight"><pre><span></span><code><span id="__span-0-415"><span class="linenos" data-linenos="415 "></span><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+</span><span id="__span-0-416"><span class="linenos" data-linenos="416 "></span>    <span class="bp">self</span><span class="p">,</span>
+</span><span id="__span-0-417"><span class="linenos" data-linenos="417 "></span>    <span class="n">file</span><span class="p">:</span> <span class="n">BinaryIO</span><span class="p">,</span>
+</span><span id="__span-0-418"><span class="linenos" data-linenos="418 "></span>    <span class="o">*</span><span class="p">,</span>
+</span><span id="__span-0-419"><span class="linenos" data-linenos="419 "></span>    <span class="n">size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-0-420"><span class="linenos" data-linenos="420 "></span>    <span class="n">filename</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-0-421"><span class="linenos" data-linenos="421 "></span>    <span class="n">headers</span><span class="p">:</span> <span class="n">Headers</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-0-422"><span class="linenos" data-linenos="422 "></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-0-423"><span class="linenos" data-linenos="423 "></span>    <span class="bp">self</span><span class="o">.</span><span class="n">filename</span> <span class="o">=</span> <span class="n">filename</span>
+</span><span id="__span-0-424"><span class="linenos" data-linenos="424 "></span>    <span class="bp">self</span><span class="o">.</span><span class="n">file</span> <span class="o">=</span> <span class="n">file</span>
+</span><span id="__span-0-425"><span class="linenos" data-linenos="425 "></span>    <span class="bp">self</span><span class="o">.</span><span class="n">size</span> <span class="o">=</span> <span class="n">size</span>
+</span><span id="__span-0-426"><span class="linenos" data-linenos="426 "></span>    <span class="bp">self</span><span class="o">.</span><span class="n">headers</span> <span class="o">=</span> <span class="n">headers</span> <span class="ow">or</span> <span class="n">Headers</span><span class="p">()</span>
+</span><span id="__span-0-427"><span class="linenos" data-linenos="427 "></span>
+</span><span id="__span-0-428"><span class="linenos" data-linenos="428 "></span>    <span class="c1"># Capture max size from SpooledTemporaryFile if one is provided. This slightly speeds up future checks.</span>
+</span><span id="__span-0-429"><span class="linenos" data-linenos="429 "></span>    <span class="c1"># Note 0 means unlimited mirroring SpooledTemporaryFile's __init__</span>
+</span><span id="__span-0-430"><span class="linenos" data-linenos="430 "></span>    <span class="bp">self</span><span class="o">.</span><span class="n">_max_mem_size</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">file</span><span class="p">,</span> <span class="s2">"_max_size"</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+</span></code></pre></div>
+                  </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="fastapi.UploadFile.file" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">file</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+<a href="#fastapi.UploadFile.file" class="headerlink" title="Permanent link">¶</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><span class="n">file</span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The standard Python file object (non-async).</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="fastapi.UploadFile.filename" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">filename</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+<a href="#fastapi.UploadFile.filename" class="headerlink" title="Permanent link">¶</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><span class="n">filename</span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The original file name.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="fastapi.UploadFile.size" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">size</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+<a href="#fastapi.UploadFile.size" class="headerlink" title="Permanent link">¶</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><span class="n">size</span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The size of the file in bytes.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="fastapi.UploadFile.headers" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">headers</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+<a href="#fastapi.UploadFile.headers" class="headerlink" title="Permanent link">¶</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><span class="n">headers</span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The headers of the request.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="fastapi.UploadFile.content_type" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">content_type</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+<a href="#fastapi.UploadFile.content_type" class="headerlink" title="Permanent link">¶</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><span class="n">content_type</span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The content type of the request, from the headers.</p>
+
+    </div>
+
+</div>
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="fastapi.UploadFile.read" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <span class="doc doc-object-name doc-function-name">read</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-async"><code>async</code></small>
+  </span>
+
+<a href="#fastapi.UploadFile.read" class="headerlink" title="Permanent link">¶</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><span class="nf">read</span><span class="p">(</span><span class="n">size</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Read some bytes from the file.</p>
+<p>To be awaitable, compatible with async, this is run in threadpool.</p>
+
+
+<table>
+      <thead>
+        <tr>
+          <th><span class="doc-section-title">PARAMETER</span></th>
+          <th><span>DESCRIPTION</span></th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>size</code>
+            </td>
+            <td class="doc-param-details">
+              <div class="doc-md-description">
+                <p>The number of bytes to read from the file.</p>
+              </div>
+              <p>
+                  <span class="doc-param-annotation">
+                    <b>TYPE:</b>
+                      <code><span title="int">int</span></code>
+                  </span>
+                  <span class="doc-param-default">
+                    <b>DEFAULT:</b>
+                      <code>-1</code>
+                  </span>
+              </p>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>fastapi/datastructures.py</code></summary>
+              <div class="highlight"><pre><span></span><code><span id="__span-0-86"><span class="linenos" data-linenos=" 86 "></span><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">read</span><span class="p">(</span>
+</span><span id="__span-0-87"><span class="linenos" data-linenos=" 87 "></span>    <span class="bp">self</span><span class="p">,</span>
+</span><span id="__span-0-88"><span class="linenos" data-linenos=" 88 "></span>    <span class="n">size</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span>
+</span><span id="__span-0-89"><span class="linenos" data-linenos=" 89 "></span>        <span class="nb">int</span><span class="p">,</span>
+</span><span id="__span-0-90"><span class="linenos" data-linenos=" 90 "></span>        <span class="n">Doc</span><span class="p">(</span>
+</span><span id="__span-0-91"><span class="linenos" data-linenos=" 91 "></span><span class="w">            </span><span class="sd">"""</span>
+</span><span id="__span-0-92"><span class="linenos" data-linenos=" 92 "></span><span class="sd">            The number of bytes to read from the file.</span>
+</span><span id="__span-0-93"><span class="linenos" data-linenos=" 93 "></span><span class="sd">            """</span>
+</span><span id="__span-0-94"><span class="linenos" data-linenos=" 94 "></span>        <span class="p">),</span>
+</span><span id="__span-0-95"><span class="linenos" data-linenos=" 95 "></span>    <span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span>
+</span><span id="__span-0-96"><span class="linenos" data-linenos=" 96 "></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bytes</span><span class="p">:</span>
+</span><span id="__span-0-97"><span class="linenos" data-linenos=" 97 "></span><span class="w">    </span><span class="sd">"""</span>
+</span><span id="__span-0-98"><span class="linenos" data-linenos=" 98 "></span><span class="sd">    Read some bytes from the file.</span>
+</span><span id="__span-0-99"><span class="linenos" data-linenos=" 99 "></span>
+</span><span id="__span-0-100"><span class="linenos" data-linenos="100 "></span><span class="sd">    To be awaitable, compatible with async, this is run in threadpool.</span>
+</span><span id="__span-0-101"><span class="linenos" data-linenos="101 "></span><span class="sd">    """</span>
+</span><span id="__span-0-102"><span class="linenos" data-linenos="102 "></span>    <span class="k">return</span> <span class="k">await</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">size</span><span class="p">)</span>
+</span></code></pre></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="fastapi.UploadFile.write" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <span class="doc doc-object-name doc-function-name">write</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-async"><code>async</code></small>
+  </span>
+
+<a href="#fastapi.UploadFile.write" class="headerlink" title="Permanent link">¶</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><span class="nf">write</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Write some bytes to the file.</p>
+<p>You normally wouldn't use this from a file you read in a request.</p>
+<p>To be awaitable, compatible with async, this is run in threadpool.</p>
+
+
+<table>
+      <thead>
+        <tr>
+          <th><span class="doc-section-title">PARAMETER</span></th>
+          <th><span>DESCRIPTION</span></th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>data</code>
+            </td>
+            <td class="doc-param-details">
+              <div class="doc-md-description">
+                <p>The bytes to write to the file.</p>
+              </div>
+              <p>
+                  <span class="doc-param-annotation">
+                    <b>TYPE:</b>
+                      <code><span title="bytes">bytes</span></code>
+                  </span>
+              </p>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>fastapi/datastructures.py</code></summary>
+              <div class="highlight"><pre><span></span><code><span id="__span-0-66"><span class="linenos" data-linenos="66 "></span><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">write</span><span class="p">(</span>
+</span><span id="__span-0-67"><span class="linenos" data-linenos="67 "></span>    <span class="bp">self</span><span class="p">,</span>
+</span><span id="__span-0-68"><span class="linenos" data-linenos="68 "></span>    <span class="n">data</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span>
+</span><span id="__span-0-69"><span class="linenos" data-linenos="69 "></span>        <span class="nb">bytes</span><span class="p">,</span>
+</span><span id="__span-0-70"><span class="linenos" data-linenos="70 "></span>        <span class="n">Doc</span><span class="p">(</span>
+</span><span id="__span-0-71"><span class="linenos" data-linenos="71 "></span><span class="w">            </span><span class="sd">"""</span>
+</span><span id="__span-0-72"><span class="linenos" data-linenos="72 "></span><span class="sd">            The bytes to write to the file.</span>
+</span><span id="__span-0-73"><span class="linenos" data-linenos="73 "></span><span class="sd">            """</span>
+</span><span id="__span-0-74"><span class="linenos" data-linenos="74 "></span>        <span class="p">),</span>
+</span><span id="__span-0-75"><span class="linenos" data-linenos="75 "></span>    <span class="p">],</span>
+</span><span id="__span-0-76"><span class="linenos" data-linenos="76 "></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-0-77"><span class="linenos" data-linenos="77 "></span><span class="w">    </span><span class="sd">"""</span>
+</span><span id="__span-0-78"><span class="linenos" data-linenos="78 "></span><span class="sd">    Write some bytes to the file.</span>
+</span><span id="__span-0-79"><span class="linenos" data-linenos="79 "></span>
+</span><span id="__span-0-80"><span class="linenos" data-linenos="80 "></span><span class="sd">    You normally wouldn't use this from a file you read in a request.</span>
+</span><span id="__span-0-81"><span class="linenos" data-linenos="81 "></span>
+</span><span id="__span-0-82"><span class="linenos" data-linenos="82 "></span><span class="sd">    To be awaitable, compatible with async, this is run in threadpool.</span>
+</span><span id="__span-0-83"><span class="linenos" data-linenos="83 "></span><span class="sd">    """</span>
+</span><span id="__span-0-84"><span class="linenos" data-linenos="84 "></span>    <span class="k">return</span> <span class="k">await</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+</span></code></pre></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="fastapi.UploadFile.seek" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <span class="doc doc-object-name doc-function-name">seek</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-async"><code>async</code></small>
+  </span>
+
+<a href="#fastapi.UploadFile.seek" class="headerlink" title="Permanent link">¶</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><span class="nf">seek</span><span class="p">(</span><span class="n">offset</span><span class="p">)</span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Move to a position in the file.</p>
+<p>Any next read or write will be done from that position.</p>
+<p>To be awaitable, compatible with async, this is run in threadpool.</p>
+
+
+<table>
+      <thead>
+        <tr>
+          <th><span class="doc-section-title">PARAMETER</span></th>
+          <th><span>DESCRIPTION</span></th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>offset</code>
+            </td>
+            <td class="doc-param-details">
+              <div class="doc-md-description">
+                <p>The position in bytes to seek to in the file.</p>
+              </div>
+              <p>
+                  <span class="doc-param-annotation">
+                    <b>TYPE:</b>
+                      <code><span title="int">int</span></code>
+                  </span>
+              </p>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>fastapi/datastructures.py</code></summary>
+              <div class="highlight"><pre><span></span><code><span id="__span-0-104"><span class="linenos" data-linenos="104 "></span><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">seek</span><span class="p">(</span>
+</span><span id="__span-0-105"><span class="linenos" data-linenos="105 "></span>    <span class="bp">self</span><span class="p">,</span>
+</span><span id="__span-0-106"><span class="linenos" data-linenos="106 "></span>    <span class="n">offset</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span>
+</span><span id="__span-0-107"><span class="linenos" data-linenos="107 "></span>        <span class="nb">int</span><span class="p">,</span>
+</span><span id="__span-0-108"><span class="linenos" data-linenos="108 "></span>        <span class="n">Doc</span><span class="p">(</span>
+</span><span id="__span-0-109"><span class="linenos" data-linenos="109 "></span><span class="w">            </span><span class="sd">"""</span>
+</span><span id="__span-0-110"><span class="linenos" data-linenos="110 "></span><span class="sd">            The position in bytes to seek to in the file.</span>
+</span><span id="__span-0-111"><span class="linenos" data-linenos="111 "></span><span class="sd">            """</span>
+</span><span id="__span-0-112"><span class="linenos" data-linenos="112 "></span>        <span class="p">),</span>
+</span><span id="__span-0-113"><span class="linenos" data-linenos="113 "></span>    <span class="p">],</span>
+</span><span id="__span-0-114"><span class="linenos" data-linenos="114 "></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-0-115"><span class="linenos" data-linenos="115 "></span><span class="w">    </span><span class="sd">"""</span>
+</span><span id="__span-0-116"><span class="linenos" data-linenos="116 "></span><span class="sd">    Move to a position in the file.</span>
+</span><span id="__span-0-117"><span class="linenos" data-linenos="117 "></span>
+</span><span id="__span-0-118"><span class="linenos" data-linenos="118 "></span><span class="sd">    Any next read or write will be done from that position.</span>
+</span><span id="__span-0-119"><span class="linenos" data-linenos="119 "></span>
+</span><span id="__span-0-120"><span class="linenos" data-linenos="120 "></span><span class="sd">    To be awaitable, compatible with async, this is run in threadpool.</span>
+</span><span id="__span-0-121"><span class="linenos" data-linenos="121 "></span><span class="sd">    """</span>
+</span><span id="__span-0-122"><span class="linenos" data-linenos="122 "></span>    <span class="k">return</span> <span class="k">await</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">seek</span><span class="p">(</span><span class="n">offset</span><span class="p">)</span>
+</span></code></pre></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="fastapi.UploadFile.close" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <span class="doc doc-object-name doc-function-name">close</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-async"><code>async</code></small>
+  </span>
+
+<a href="#fastapi.UploadFile.close" class="headerlink" title="Permanent link">¶</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><span class="nf">close</span><span class="p">()</span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Close the file.</p>
+<p>To be awaitable, compatible with async, this is run in threadpool.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>fastapi/datastructures.py</code></summary>
+              <div class="highlight"><pre><span></span><code><span id="__span-0-124"><span class="linenos" data-linenos="124 "></span><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">close</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-0-125"><span class="linenos" data-linenos="125 "></span><span class="w">    </span><span class="sd">"""</span>
+</span><span id="__span-0-126"><span class="linenos" data-linenos="126 "></span><span class="sd">    Close the file.</span>
+</span><span id="__span-0-127"><span class="linenos" data-linenos="127 "></span>
+</span><span id="__span-0-128"><span class="linenos" data-linenos="128 "></span><span class="sd">    To be awaitable, compatible with async, this is run in threadpool.</span>
+</span><span id="__span-0-129"><span class="linenos" data-linenos="129 "></span><span class="sd">    """</span>
+</span><span id="__span-0-130"><span class="linenos" data-linenos="130 "></span>    <span class="k">return</span> <span class="k">await</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+</span></code></pre></div>
+            </details>
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+</body></html>

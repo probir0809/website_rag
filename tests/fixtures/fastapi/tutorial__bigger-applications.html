@@ -1,0 +1,690 @@
+<!doctype html>
+<!-- source: https://fastapi.tiangolo.com/tutorial/bigger-applications/ (fetched 2026-12-14) -->
+<html lang="en"><head><title>Bigger Applications - Multiple Files - FastAPI</title></head><body>
+<article class="md-content__inner md-typeset">
+                
+                  
+
+  
+  
+
+
+<h1 id="bigger-applications-multiple-files">Bigger Applications - Multiple Files<a class="headerlink" href="#bigger-applications-multiple-files" title="Permanent link">¶</a></h1>
+<details>
+<summary>AI coding agents</summary>
+<p>Use the official FastAPI skill for your installed version. Install it from your project directory:</p>
+<div class="highlight"><pre><span></span><code><span id="__span-0-1">uvx<span class="w"> </span>library-skills
+</span></code></pre></div>
+<p>See <a href="../../ai-development/">Develop with AI</a>.</p>
+</details>
+<p>If you are building an application or a web API, it's rarely the case that you can put everything in a single file.</p>
+<p><strong>FastAPI</strong> provides a convenience tool to structure your application while keeping all the flexibility.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>If you come from Flask, this would be the equivalent of Flask's Blueprints.</p>
+</div>
+<h2 id="an-example-file-structure">An example file structure<a class="headerlink" href="#an-example-file-structure" title="Permanent link">¶</a></h2>
+<p>Let's say you have a file structure like this:</p>
+<div class="highlight"><pre><span></span><code><span id="__span-1-1">.
+</span><span id="__span-1-2">├── app
+</span><span id="__span-1-3">│   ├── __init__.py
+</span><span id="__span-1-4">│   ├── main.py
+</span><span id="__span-1-5">│   ├── dependencies.py
+</span><span id="__span-1-6">│   └── routers
+</span><span id="__span-1-7">│   │   ├── __init__.py
+</span><span id="__span-1-8">│   │   ├── items.py
+</span><span id="__span-1-9">│   │   └── users.py
+</span><span id="__span-1-10">│   └── internal
+</span><span id="__span-1-11">│       ├── __init__.py
+</span><span id="__span-1-12">│       └── admin.py
+</span></code></pre></div>
+<div class="admonition tip">
+<p class="admonition-title">Tip</p>
+<p>There are several <code>__init__.py</code> files: one in each directory or subdirectory.</p>
+<p>This is what allows importing code from one file into another.</p>
+<p>For example, in <code>app/main.py</code> you could have a line like:</p>
+<div class="highlight"><pre><span></span><code><span id="__span-2-1">from app.routers import items
+</span></code></pre></div>
+</div>
+<ul>
+<li>The <code>app</code> directory contains everything. And it has an empty file <code>app/__init__.py</code>, so it is a "Python package" (a collection of "Python modules"): <code>app</code>.</li>
+<li>It contains an <code>app/main.py</code> file. As it is inside a Python package (a directory with a file <code>__init__.py</code>), it is a "module" of that package: <code>app.main</code>.</li>
+<li>There's also an <code>app/dependencies.py</code> file, just like <code>app/main.py</code>, it is a "module": <code>app.dependencies</code>.</li>
+<li>There's a subdirectory <code>app/routers/</code> with another file <code>__init__.py</code>, so it's a "Python subpackage": <code>app.routers</code>.</li>
+<li>The file <code>app/routers/items.py</code> is inside a package, <code>app/routers/</code>, so, it's a submodule: <code>app.routers.items</code>.</li>
+<li>The same with <code>app/routers/users.py</code>, it's another submodule: <code>app.routers.users</code>.</li>
+<li>There's also a subdirectory <code>app/internal/</code> with another file <code>__init__.py</code>, so it's another "Python subpackage": <code>app.internal</code>.</li>
+<li>And the file <code>app/internal/admin.py</code> is another submodule: <code>app.internal.admin</code>.</li>
+</ul>
+<p><img src="/img/tutorial/bigger-applications/package.drawio.svg"></p>
+<p>The same file structure with comments:</p>
+<div class="highlight"><pre><span></span><code><span id="__span-3-1">.
+</span><span id="__span-3-2">├──<span class="w"> </span>app<span class="w">                  </span><span class="c1"># "app" is a Python package</span>
+</span><span id="__span-3-3">│<span class="w">&nbsp;&nbsp; </span>├──<span class="w"> </span>__init__.py<span class="w">      </span><span class="c1"># this file makes "app" a "Python package"</span>
+</span><span id="__span-3-4">│<span class="w">&nbsp;&nbsp; </span>├──<span class="w"> </span>main.py<span class="w">          </span><span class="c1"># "main" module, e.g. import app.main</span>
+</span><span id="__span-3-5">│<span class="w">&nbsp;&nbsp; </span>├──<span class="w"> </span>dependencies.py<span class="w">  </span><span class="c1"># "dependencies" module, e.g. import app.dependencies</span>
+</span><span id="__span-3-6">│<span class="w">&nbsp;&nbsp; </span>└──<span class="w"> </span>routers<span class="w">          </span><span class="c1"># "routers" is a "Python subpackage"</span>
+</span><span id="__span-3-7">│<span class="w">&nbsp;&nbsp; </span>│<span class="w">   </span>├──<span class="w"> </span>__init__.py<span class="w">  </span><span class="c1"># makes "routers" a "Python subpackage"</span>
+</span><span id="__span-3-8">│<span class="w">&nbsp;&nbsp; </span>│<span class="w">   </span>├──<span class="w"> </span>items.py<span class="w">     </span><span class="c1"># "items" submodule, e.g. import app.routers.items</span>
+</span><span id="__span-3-9">│<span class="w">&nbsp;&nbsp; </span>│<span class="w">   </span>└──<span class="w"> </span>users.py<span class="w">     </span><span class="c1"># "users" submodule, e.g. import app.routers.users</span>
+</span><span id="__span-3-10">│<span class="w">&nbsp;&nbsp; </span>└──<span class="w"> </span>internal<span class="w">         </span><span class="c1"># "internal" is a "Python subpackage"</span>
+</span><span id="__span-3-11">│<span class="w">&nbsp;&nbsp;     </span>├──<span class="w"> </span>__init__.py<span class="w">  </span><span class="c1"># makes "internal" a "Python subpackage"</span>
+</span><span id="__span-3-12">│<span class="w">&nbsp;&nbsp;     </span>└──<span class="w"> </span>admin.py<span class="w">     </span><span class="c1"># "admin" submodule, e.g. import app.internal.admin</span>
+</span></code></pre></div>
+<h2 id="apirouter"><code>APIRouter</code><a class="headerlink" href="#apirouter" title="Permanent link">¶</a></h2>
+<p>Let's say the file dedicated to handling just users is the submodule at <code>/app/routers/users.py</code>.</p>
+<p>You want to have the <em>path operations</em> related to your users separated from the rest of the code, to keep it organized.</p>
+<p>But it's still part of the same <strong>FastAPI</strong> application/web API (it's part of the same "Python Package").</p>
+<p>You can create the <em>path operations</em> for that module using <code>APIRouter</code>.</p>
+<h3 id="import-apirouter">Import <code>APIRouter</code><a class="headerlink" href="#import-apirouter" title="Permanent link">¶</a></h3>
+<p>You import it and create an "instance" the same way you would with the class <code>FastAPI</code>:</p>
+<div class="highlight"><span class="filename">app/routers/users.py</span><pre><span></span><code><span id="__span-4-1"><span class="hll"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">APIRouter</span>
+</span></span><span id="__span-4-2">
+</span><span id="__span-4-3"><span class="hll"><span class="n">router</span> <span class="o">=</span> <span class="n">APIRouter</span><span class="p">()</span>
+</span></span><span id="__span-4-4">
+</span><span id="__span-4-5">
+</span><span id="__span-4-6"><span class="nd">@router</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/users/"</span><span class="p">,</span> <span class="n">tags</span><span class="o">=</span><span class="p">[</span><span class="s2">"users"</span><span class="p">])</span>
+</span><span id="__span-4-7"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">read_users</span><span class="p">():</span>
+</span><span id="__span-4-8">    <span class="k">return</span> <span class="p">[{</span><span class="s2">"username"</span><span class="p">:</span> <span class="s2">"Rick"</span><span class="p">},</span> <span class="p">{</span><span class="s2">"username"</span><span class="p">:</span> <span class="s2">"Morty"</span><span class="p">}]</span>
+</span><span id="__span-4-9">
+</span><span id="__span-4-10">
+</span><span id="__span-4-11"><span class="nd">@router</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/users/me"</span><span class="p">,</span> <span class="n">tags</span><span class="o">=</span><span class="p">[</span><span class="s2">"users"</span><span class="p">])</span>
+</span><span id="__span-4-12"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">read_user_me</span><span class="p">():</span>
+</span><span id="__span-4-13">    <span class="k">return</span> <span class="p">{</span><span class="s2">"username"</span><span class="p">:</span> <span class="s2">"fakecurrentuser"</span><span class="p">}</span>
+</span><span id="__span-4-14">
+</span><span id="__span-4-15">
+</span><span id="__span-4-16"><span class="nd">@router</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/users/</span><span class="si">{username}</span><span class="s2">"</span><span class="p">,</span> <span class="n">tags</span><span class="o">=</span><span class="p">[</span><span class="s2">"users"</span><span class="p">])</span>
+</span><span id="__span-4-17"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">read_user</span><span class="p">(</span><span class="n">username</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+</span><span id="__span-4-18">    <span class="k">return</span> <span class="p">{</span><span class="s2">"username"</span><span class="p">:</span> <span class="n">username</span><span class="p">}</span>
+</span></code></pre></div>
+<h3 id="path-operations-with-apirouter"><em>Path operations</em> with <code>APIRouter</code><a class="headerlink" href="#path-operations-with-apirouter" title="Permanent link">¶</a></h3>
+<p>And then you use it to declare your <em>path operations</em>.</p>
+<p>Use it the same way you would use the <code>FastAPI</code> class:</p>
+<div class="highlight"><span class="filename">app/routers/users.py</span><pre><span></span><code><span id="__span-5-1"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">APIRouter</span>
+</span><span id="__span-5-2">
+</span><span id="__span-5-3"><span class="n">router</span> <span class="o">=</span> <span class="n">APIRouter</span><span class="p">()</span>
+</span><span id="__span-5-4">
+</span><span id="__span-5-5">
+</span><span id="__span-5-6"><span class="hll"><span class="nd">@router</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/users/"</span><span class="p">,</span> <span class="n">tags</span><span class="o">=</span><span class="p">[</span><span class="s2">"users"</span><span class="p">])</span>
+</span></span><span id="__span-5-7"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">read_users</span><span class="p">():</span>
+</span><span id="__span-5-8">    <span class="k">return</span> <span class="p">[{</span><span class="s2">"username"</span><span class="p">:</span> <span class="s2">"Rick"</span><span class="p">},</span> <span class="p">{</span><span class="s2">"username"</span><span class="p">:</span> <span class="s2">"Morty"</span><span class="p">}]</span>
+</span><span id="__span-5-9">
+</span><span id="__span-5-10">
+</span><span id="__span-5-11"><span class="hll"><span class="nd">@router</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/users/me"</span><span class="p">,</span> <span class="n">tags</span><span class="o">=</span><span class="p">[</span><span class="s2">"users"</span><span class="p">])</span>
+</span></span><span id="__span-5-12"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">read_user_me</span><span class="p">():</span>
+</span><span id="__span-5-13">    <span class="k">return</span> <span class="p">{</span><span class="s2">"username"</span><span class="p">:</span> <span class="s2">"fakecurrentuser"</span><span class="p">}</span>
+</span><span id="__span-5-14">
+</span><span id="__span-5-15">
+</span><span id="__span-5-16"><span class="hll"><span class="nd">@router</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/users/</span><span class="si">{username}</span><span class="s2">"</span><span class="p">,</span> <span class="n">tags</span><span class="o">=</span><span class="p">[</span><span class="s2">"users"</span><span class="p">])</span>
+</span></span><span id="__span-5-17"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">read_user</span><span class="p">(</span><span class="n">username</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+</span><span id="__span-5-18">    <span class="k">return</span> <span class="p">{</span><span class="s2">"username"</span><span class="p">:</span> <span class="n">username</span><span class="p">}</span>
+</span></code></pre></div>
+<p>You can think of <code>APIRouter</code> as a "mini <code>FastAPI</code>" class.</p>
+<p>All the same options are supported.</p>
+<p>All the same <code>parameters</code>, <code>responses</code>, <code>dependencies</code>, <code>tags</code>, etc.</p>
+<div class="admonition tip">
+<p class="admonition-title">Tip</p>
+<p>In this example, the variable is called <code>router</code>, but you can name it however you want.</p>
+</div>
+<p>We are going to include this <code>APIRouter</code> in the main <code>FastAPI</code> app, but first, let's check the dependencies and another <code>APIRouter</code>.</p>
+<h2 id="dependencies">Dependencies<a class="headerlink" href="#dependencies" title="Permanent link">¶</a></h2>
+<p>We see that we are going to need some dependencies used in several places of the application.</p>
+<p>So we put them in their own <code>dependencies</code> module (<code>app/dependencies.py</code>).</p>
+<p>We will now use a simple dependency to read a custom <code>X-Token</code> header:</p>
+<div class="highlight"><span class="filename">app/dependencies.py</span><pre><span></span><code><span id="__span-6-1"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Annotated</span>
+</span><span id="__span-6-2">
+</span><span id="__span-6-3"><span class="hll"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">Header</span><span class="p">,</span> <span class="n">HTTPException</span>
+</span></span><span id="__span-6-4">
+</span><span id="__span-6-5">
+</span><span id="__span-6-6"><span class="hll"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_token_header</span><span class="p">(</span><span class="n">x_token</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Header</span><span class="p">()]):</span>
+</span></span><span id="__span-6-7"><span class="hll">    <span class="k">if</span> <span class="n">x_token</span> <span class="o">!=</span> <span class="s2">"fake-super-secret-token"</span><span class="p">:</span>
+</span></span><span id="__span-6-8"><span class="hll">        <span class="k">raise</span> <span class="n">HTTPException</span><span class="p">(</span><span class="n">status_code</span><span class="o">=</span><span class="mi">400</span><span class="p">,</span> <span class="n">detail</span><span class="o">=</span><span class="s2">"X-Token header invalid"</span><span class="p">)</span>
+</span></span><span id="__span-6-9">
+</span><span id="__span-6-10">
+</span><span id="__span-6-11"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_query_token</span><span class="p">(</span><span class="n">token</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+</span><span id="__span-6-12">    <span class="k">if</span> <span class="n">token</span> <span class="o">!=</span> <span class="s2">"jessica"</span><span class="p">:</span>
+</span><span id="__span-6-13">        <span class="k">raise</span> <span class="n">HTTPException</span><span class="p">(</span><span class="n">status_code</span><span class="o">=</span><span class="mi">400</span><span class="p">,</span> <span class="n">detail</span><span class="o">=</span><span class="s2">"No Jessica token provided"</span><span class="p">)</span>
+</span></code></pre></div>
+<div class="admonition tip">
+<p class="admonition-title">Tip</p>
+<p>We are using an invented header to simplify this example.</p>
+<p>But in real cases you will get better results using the integrated <a href="../security/">Security utilities</a>.</p>
+</div>
+<h2 id="another-module-with-apirouter">Another module with <code>APIRouter</code><a class="headerlink" href="#another-module-with-apirouter" title="Permanent link">¶</a></h2>
+<p>Let's say you also have the endpoints dedicated to handling "items" from your application in the module at <code>app/routers/items.py</code>.</p>
+<p>You have <em>path operations</em> for:</p>
+<ul>
+<li><code>/items/</code></li>
+<li><code>/items/{item_id}</code></li>
+</ul>
+<p>It's all the same structure as with <code>app/routers/users.py</code>.</p>
+<p>But we want to be smarter and simplify the code a bit.</p>
+<p>We know all the <em>path operations</em> in this module have the same:</p>
+<ul>
+<li>Path <code>prefix</code>: <code>/items</code>.</li>
+<li><code>tags</code>: (just one tag: <code>items</code>).</li>
+<li>Extra <code>responses</code>.</li>
+<li><code>dependencies</code>: they all need that <code>X-Token</code> dependency we created.</li>
+</ul>
+<p>So, instead of adding all that to each <em>path operation</em>, we can add it to the <code>APIRouter</code>.</p>
+<div class="highlight"><span class="filename">app/routers/items.py</span><pre><span></span><code><span id="__span-7-1"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">APIRouter</span><span class="p">,</span> <span class="n">Depends</span><span class="p">,</span> <span class="n">HTTPException</span>
+</span><span id="__span-7-2">
+</span><span id="__span-7-3"><span class="kn">from</span><span class="w"> </span><span class="nn">..dependencies</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_token_header</span>
+</span><span id="__span-7-4">
+</span><span id="__span-7-5"><span class="hll"><span class="n">router</span> <span class="o">=</span> <span class="n">APIRouter</span><span class="p">(</span>
+</span></span><span id="__span-7-6"><span class="hll">    <span class="n">prefix</span><span class="o">=</span><span class="s2">"/items"</span><span class="p">,</span>
+</span></span><span id="__span-7-7"><span class="hll">    <span class="n">tags</span><span class="o">=</span><span class="p">[</span><span class="s2">"items"</span><span class="p">],</span>
+</span></span><span id="__span-7-8"><span class="hll">    <span class="n">dependencies</span><span class="o">=</span><span class="p">[</span><span class="n">Depends</span><span class="p">(</span><span class="n">get_token_header</span><span class="p">)],</span>
+</span></span><span id="__span-7-9"><span class="hll">    <span class="n">responses</span><span class="o">=</span><span class="p">{</span><span class="mi">404</span><span class="p">:</span> <span class="p">{</span><span class="s2">"description"</span><span class="p">:</span> <span class="s2">"Not found"</span><span class="p">}},</span>
+</span></span><span id="__span-7-10"><span class="hll"><span class="p">)</span>
+</span></span><span id="__span-7-11">
+</span><span id="__span-7-12">
+</span><span id="__span-7-13"><span class="n">fake_items_db</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"plumbus"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"Plumbus"</span><span class="p">},</span> <span class="s2">"gun"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"Portal Gun"</span><span class="p">}}</span>
+</span><span id="__span-7-14">
+</span><span id="__span-7-15">
+</span><span id="__span-7-16"><span class="hll"><span class="nd">@router</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)</span>
+</span></span><span id="__span-7-17"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">read_items</span><span class="p">():</span>
+</span><span id="__span-7-18">    <span class="k">return</span> <span class="n">fake_items_db</span>
+</span><span id="__span-7-19">
+</span><span id="__span-7-20">
+</span><span id="__span-7-21"><span class="hll"><span class="nd">@router</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/</span><span class="si">{item_id}</span><span class="s2">"</span><span class="p">)</span>
+</span></span><span id="__span-7-22"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">read_item</span><span class="p">(</span><span class="n">item_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+</span><span id="__span-7-23">    <span class="k">if</span> <span class="n">item_id</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">fake_items_db</span><span class="p">:</span>
+</span><span id="__span-7-24">        <span class="k">raise</span> <span class="n">HTTPException</span><span class="p">(</span><span class="n">status_code</span><span class="o">=</span><span class="mi">404</span><span class="p">,</span> <span class="n">detail</span><span class="o">=</span><span class="s2">"Item not found"</span><span class="p">)</span>
+</span><span id="__span-7-25">    <span class="k">return</span> <span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="n">fake_items_db</span><span class="p">[</span><span class="n">item_id</span><span class="p">][</span><span class="s2">"name"</span><span class="p">],</span> <span class="s2">"item_id"</span><span class="p">:</span> <span class="n">item_id</span><span class="p">}</span>
+</span><span id="__span-7-26">
+</span><span id="__span-7-27">
+</span><span id="__span-7-28"><span class="nd">@router</span><span class="o">.</span><span class="n">put</span><span class="p">(</span>
+</span><span id="__span-7-29">    <span class="s2">"/</span><span class="si">{item_id}</span><span class="s2">"</span><span class="p">,</span>
+</span><span id="__span-7-30">    <span class="n">tags</span><span class="o">=</span><span class="p">[</span><span class="s2">"custom"</span><span class="p">],</span>
+</span><span id="__span-7-31">    <span class="n">responses</span><span class="o">=</span><span class="p">{</span><span class="mi">403</span><span class="p">:</span> <span class="p">{</span><span class="s2">"description"</span><span class="p">:</span> <span class="s2">"Operation forbidden"</span><span class="p">}},</span>
+</span><span id="__span-7-32"><span class="p">)</span>
+</span><span id="__span-7-33"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">update_item</span><span class="p">(</span><span class="n">item_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+</span><span id="__span-7-34">    <span class="k">if</span> <span class="n">item_id</span> <span class="o">!=</span> <span class="s2">"plumbus"</span><span class="p">:</span>
+</span><span id="__span-7-35">        <span class="k">raise</span> <span class="n">HTTPException</span><span class="p">(</span>
+</span><span id="__span-7-36">            <span class="n">status_code</span><span class="o">=</span><span class="mi">403</span><span class="p">,</span> <span class="n">detail</span><span class="o">=</span><span class="s2">"You can only update the item: plumbus"</span>
+</span><span id="__span-7-37">        <span class="p">)</span>
+</span><span id="__span-7-38">    <span class="k">return</span> <span class="p">{</span><span class="s2">"item_id"</span><span class="p">:</span> <span class="n">item_id</span><span class="p">,</span> <span class="s2">"name"</span><span class="p">:</span> <span class="s2">"The great Plumbus"</span><span class="p">}</span>
+</span></code></pre></div>
+<p>As the path of each <em>path operation</em> has to start with <code>/</code>, like in:</p>
+<div class="highlight"><pre><span></span><code><span id="__span-8-1"><span class="hll"><span class="nd">@router</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/</span><span class="si">{item_id}</span><span class="s2">"</span><span class="p">)</span>
+</span></span><span id="__span-8-2"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">read_item</span><span class="p">(</span><span class="n">item_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span> <span class="o">...</span>
+</span></code></pre></div>
+<p>...the prefix must not include a final <code>/</code>.</p>
+<p>So, the prefix in this case is <code>/items</code>.</p>
+<p>We can also add a list of <code>tags</code> and extra <code>responses</code> that will be applied to all the <em>path operations</em> included in this router.</p>
+<p>And we can add a list of <code>dependencies</code> that will be added to all the <em>path operations</em> in the router and will be executed/solved for each request made to them.</p>
+<div class="admonition tip">
+<p class="admonition-title">Tip</p>
+<p>Note that, much like <a href="../dependencies/dependencies-in-path-operation-decorators/">dependencies in <em>path operation decorators</em></a>, no value will be passed to your <em>path operation function</em>.</p>
+</div>
+<p>The end result is that the item paths are now:</p>
+<ul>
+<li><code>/items/</code></li>
+<li><code>/items/{item_id}</code></li>
+</ul>
+<p>...as we intended.</p>
+<ul>
+<li>They will be marked with a list of tags that contain a single string <code>"items"</code>.<ul>
+<li>These "tags" are especially useful for the automatic interactive documentation systems (using OpenAPI).</li>
+</ul>
+</li>
+<li>All of them will include the predefined <code>responses</code>.</li>
+<li>All these <em>path operations</em> will have the list of <code>dependencies</code> evaluated/executed before them.<ul>
+<li>If you also declare dependencies in a specific <em>path operation</em>, <strong>they will be executed too</strong>.</li>
+<li>The router dependencies are executed first, then the <a href="../dependencies/dependencies-in-path-operation-decorators/"><code>dependencies</code> in the decorator</a>, and then the normal parameter dependencies.</li>
+<li>You can also add <a href="../../advanced/security/oauth2-scopes/"><code>Security</code> dependencies with <code>scopes</code></a>.</li>
+</ul>
+</li>
+</ul>
+<div class="admonition tip">
+<p class="admonition-title">Tip</p>
+<p>Having <code>dependencies</code> in the <code>APIRouter</code> can be used, for example, to require authentication for a whole group of <em>path operations</em>. Even if the dependencies are not added individually to each one of them.</p>
+</div>
+<div class="admonition tip">
+<p class="admonition-title">Tip</p>
+<p>The <code>prefix</code>, <code>tags</code>, <code>responses</code>, and <code>dependencies</code> parameters are (as in many other cases) just a feature from <strong>FastAPI</strong> to help you avoid code duplication.</p>
+</div>
+<h3 id="import-the-dependencies">Import the dependencies<a class="headerlink" href="#import-the-dependencies" title="Permanent link">¶</a></h3>
+<p>This code lives in the module <code>app.routers.items</code>, the file <code>app/routers/items.py</code>.</p>
+<p>And we need to get the dependency function from the module <code>app.dependencies</code>, the file <code>app/dependencies.py</code>.</p>
+<p>So we use a relative import with <code>..</code> for the dependencies:</p>
+<div class="highlight"><span class="filename">app/routers/items.py</span><pre><span></span><code><span id="__span-9-1"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">APIRouter</span><span class="p">,</span> <span class="n">Depends</span><span class="p">,</span> <span class="n">HTTPException</span>
+</span><span id="__span-9-2">
+</span><span id="__span-9-3"><span class="hll"><span class="kn">from</span><span class="w"> </span><span class="nn">..dependencies</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_token_header</span>
+</span></span><span id="__span-9-4">
+</span><span id="__span-9-5"><span class="n">router</span> <span class="o">=</span> <span class="n">APIRouter</span><span class="p">(</span>
+</span><span id="__span-9-6">    <span class="n">prefix</span><span class="o">=</span><span class="s2">"/items"</span><span class="p">,</span>
+</span><span id="__span-9-7">    <span class="n">tags</span><span class="o">=</span><span class="p">[</span><span class="s2">"items"</span><span class="p">],</span>
+</span><span id="__span-9-8">    <span class="n">dependencies</span><span class="o">=</span><span class="p">[</span><span class="n">Depends</span><span class="p">(</span><span class="n">get_token_header</span><span class="p">)],</span>
+</span><span id="__span-9-9">    <span class="n">responses</span><span class="o">=</span><span class="p">{</span><span class="mi">404</span><span class="p">:</span> <span class="p">{</span><span class="s2">"description"</span><span class="p">:</span> <span class="s2">"Not found"</span><span class="p">}},</span>
+</span><span id="__span-9-10"><span class="p">)</span>
+</span><span id="__span-9-11">
+</span><span id="__span-9-12">
+</span><span id="__span-9-13"><span class="n">fake_items_db</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"plumbus"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"Plumbus"</span><span class="p">},</span> <span class="s2">"gun"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"Portal Gun"</span><span class="p">}}</span>
+</span><span id="__span-9-14">
+</span><span id="__span-9-15">
+</span><span id="__span-9-16"><span class="nd">@router</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)</span>
+</span><span id="__span-9-17"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">read_items</span><span class="p">():</span>
+</span><span id="__span-9-18">    <span class="k">return</span> <span class="n">fake_items_db</span>
+</span><span id="__span-9-19">
+</span><span id="__span-9-20">
+</span><span id="__span-9-21"><span class="nd">@router</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/</span><span class="si">{item_id}</span><span class="s2">"</span><span class="p">)</span>
+</span><span id="__span-9-22"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">read_item</span><span class="p">(</span><span class="n">item_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+</span><span id="__span-9-23">    <span class="k">if</span> <span class="n">item_id</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">fake_items_db</span><span class="p">:</span>
+</span><span id="__span-9-24">        <span class="k">raise</span> <span class="n">HTTPException</span><span class="p">(</span><span class="n">status_code</span><span class="o">=</span><span class="mi">404</span><span class="p">,</span> <span class="n">detail</span><span class="o">=</span><span class="s2">"Item not found"</span><span class="p">)</span>
+</span><span id="__span-9-25">    <span class="k">return</span> <span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="n">fake_items_db</span><span class="p">[</span><span class="n">item_id</span><span class="p">][</span><span class="s2">"name"</span><span class="p">],</span> <span class="s2">"item_id"</span><span class="p">:</span> <span class="n">item_id</span><span class="p">}</span>
+</span><span id="__span-9-26">
+</span><span id="__span-9-27">
+</span><span id="__span-9-28"><span class="nd">@router</span><span class="o">.</span><span class="n">put</span><span class="p">(</span>
+</span><span id="__span-9-29">    <span class="s2">"/</span><span class="si">{item_id}</span><span class="s2">"</span><span class="p">,</span>
+</span><span id="__span-9-30">    <span class="n">tags</span><span class="o">=</span><span class="p">[</span><span class="s2">"custom"</span><span class="p">],</span>
+</span><span id="__span-9-31">    <span class="n">responses</span><span class="o">=</span><span class="p">{</span><span class="mi">403</span><span class="p">:</span> <span class="p">{</span><span class="s2">"description"</span><span class="p">:</span> <span class="s2">"Operation forbidden"</span><span class="p">}},</span>
+</span><span id="__span-9-32"><span class="p">)</span>
+</span><span id="__span-9-33"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">update_item</span><span class="p">(</span><span class="n">item_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+</span><span id="__span-9-34">    <span class="k">if</span> <span class="n">item_id</span> <span class="o">!=</span> <span class="s2">"plumbus"</span><span class="p">:</span>
+</span><span id="__span-9-35">        <span class="k">raise</span> <span class="n">HTTPException</span><span class="p">(</span>
+</span><span id="__span-9-36">            <span class="n">status_code</span><span class="o">=</span><span class="mi">403</span><span class="p">,</span> <span class="n">detail</span><span class="o">=</span><span class="s2">"You can only update the item: plumbus"</span>
+</span><span id="__span-9-37">        <span class="p">)</span>
+</span><span id="__span-9-38">    <span class="k">return</span> <span class="p">{</span><span class="s2">"item_id"</span><span class="p">:</span> <span class="n">item_id</span><span class="p">,</span> <span class="s2">"name"</span><span class="p">:</span> <span class="s2">"The great Plumbus"</span><span class="p">}</span>
+</span></code></pre></div>
+<h4 id="how-relative-imports-work">How relative imports work<a class="headerlink" href="#how-relative-imports-work" title="Permanent link">¶</a></h4>
+<div class="admonition tip">
+<p class="admonition-title">Tip</p>
+<p>If you know perfectly how imports work, continue to the next section below.</p>
+</div>
+<p>A single dot <code>.</code>, like in:</p>
+<div class="highlight"><pre><span></span><code><span id="__span-10-1"><span class="kn">from</span><span class="w"> </span><span class="nn">.dependencies</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_token_header</span>
+</span></code></pre></div>
+<p>would mean:</p>
+<ul>
+<li>Starting in the same package that this module (the file <code>app/routers/items.py</code>) lives in (the directory <code>app/routers/</code>)...</li>
+<li>find the module <code>dependencies</code> (an imaginary file at <code>app/routers/dependencies.py</code>)...</li>
+<li>and from it, import the function <code>get_token_header</code>.</li>
+</ul>
+<p>But that file doesn't exist, our dependencies are in a file at <code>app/dependencies.py</code>.</p>
+<p>Remember what our app/file structure looks like:</p>
+<p><img src="/img/tutorial/bigger-applications/package.drawio.svg"></p>
+<hr>
+<p>The two dots <code>..</code>, like in:</p>
+<div class="highlight"><pre><span></span><code><span id="__span-11-1"><span class="kn">from</span><span class="w"> </span><span class="nn">..dependencies</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_token_header</span>
+</span></code></pre></div>
+<p>mean:</p>
+<ul>
+<li>Starting in the same package that this module (the file <code>app/routers/items.py</code>) lives in (the directory <code>app/routers/</code>)...</li>
+<li>go to the parent package (the directory <code>app/</code>)...</li>
+<li>and in there, find the module <code>dependencies</code> (the file at <code>app/dependencies.py</code>)...</li>
+<li>and from it, import the function <code>get_token_header</code>.</li>
+</ul>
+<p>That works correctly! 🎉</p>
+<hr>
+<p>The same way, if we had used three dots <code>...</code>, like in:</p>
+<div class="highlight"><pre><span></span><code><span id="__span-12-1"><span class="kn">from</span><span class="w"> </span><span class="nn">...dependencies</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_token_header</span>
+</span></code></pre></div>
+<p>that would mean:</p>
+<ul>
+<li>Starting in the same package that this module (the file <code>app/routers/items.py</code>) lives in (the directory <code>app/routers/</code>)...</li>
+<li>go to the parent package (the directory <code>app/</code>)...</li>
+<li>then go to the parent of that package (there's no parent package, <code>app</code> is the top level 😱)...</li>
+<li>and in there, find the module <code>dependencies</code> (the file at <code>app/dependencies.py</code>)...</li>
+<li>and from it, import the function <code>get_token_header</code>.</li>
+</ul>
+<p>That would refer to some package above <code>app/</code>, with its own file <code>__init__.py</code>, etc. But we don't have that. So, that would throw an error in our example. 🚨</p>
+<p>But now you know how it works, so you can use relative imports in your own apps no matter how complex they are. 🤓</p>
+<h3 id="add-some-custom-tags-responses-and-dependencies">Add some custom <code>tags</code>, <code>responses</code>, and <code>dependencies</code><a class="headerlink" href="#add-some-custom-tags-responses-and-dependencies" title="Permanent link">¶</a></h3>
+<p>We are not adding the prefix <code>/items</code> nor the <code>tags=["items"]</code> to each <em>path operation</em> because we added them to the <code>APIRouter</code>.</p>
+<p>But we can still add <em>more</em> <code>tags</code> that will be applied to a specific <em>path operation</em>, and also some extra <code>responses</code> specific to that <em>path operation</em>:</p>
+<div class="highlight"><span class="filename">app/routers/items.py</span><pre><span></span><code><span id="__span-13-1"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">APIRouter</span><span class="p">,</span> <span class="n">Depends</span><span class="p">,</span> <span class="n">HTTPException</span>
+</span><span id="__span-13-2">
+</span><span id="__span-13-3"><span class="kn">from</span><span class="w"> </span><span class="nn">..dependencies</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_token_header</span>
+</span><span id="__span-13-4">
+</span><span id="__span-13-5"><span class="n">router</span> <span class="o">=</span> <span class="n">APIRouter</span><span class="p">(</span>
+</span><span id="__span-13-6">    <span class="n">prefix</span><span class="o">=</span><span class="s2">"/items"</span><span class="p">,</span>
+</span><span id="__span-13-7">    <span class="n">tags</span><span class="o">=</span><span class="p">[</span><span class="s2">"items"</span><span class="p">],</span>
+</span><span id="__span-13-8">    <span class="n">dependencies</span><span class="o">=</span><span class="p">[</span><span class="n">Depends</span><span class="p">(</span><span class="n">get_token_header</span><span class="p">)],</span>
+</span><span id="__span-13-9">    <span class="n">responses</span><span class="o">=</span><span class="p">{</span><span class="mi">404</span><span class="p">:</span> <span class="p">{</span><span class="s2">"description"</span><span class="p">:</span> <span class="s2">"Not found"</span><span class="p">}},</span>
+</span><span id="__span-13-10"><span class="p">)</span>
+</span><span id="__span-13-11">
+</span><span id="__span-13-12">
+</span><span id="__span-13-13"><span class="n">fake_items_db</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"plumbus"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"Plumbus"</span><span class="p">},</span> <span class="s2">"gun"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"Portal Gun"</span><span class="p">}}</span>
+</span><span id="__span-13-14">
+</span><span id="__span-13-15">
+</span><span id="__span-13-16"><span class="nd">@router</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)</span>
+</span><span id="__span-13-17"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">read_items</span><span class="p">():</span>
+</span><span id="__span-13-18">    <span class="k">return</span> <span class="n">fake_items_db</span>
+</span><span id="__span-13-19">
+</span><span id="__span-13-20">
+</span><span id="__span-13-21"><span class="nd">@router</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/</span><span class="si">{item_id}</span><span class="s2">"</span><span class="p">)</span>
+</span><span id="__span-13-22"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">read_item</span><span class="p">(</span><span class="n">item_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+</span><span id="__span-13-23">    <span class="k">if</span> <span class="n">item_id</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">fake_items_db</span><span class="p">:</span>
+</span><span id="__span-13-24">        <span class="k">raise</span> <span class="n">HTTPException</span><span class="p">(</span><span class="n">status_code</span><span class="o">=</span><span class="mi">404</span><span class="p">,</span> <span class="n">detail</span><span class="o">=</span><span class="s2">"Item not found"</span><span class="p">)</span>
+</span><span id="__span-13-25">    <span class="k">return</span> <span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="n">fake_items_db</span><span class="p">[</span><span class="n">item_id</span><span class="p">][</span><span class="s2">"name"</span><span class="p">],</span> <span class="s2">"item_id"</span><span class="p">:</span> <span class="n">item_id</span><span class="p">}</span>
+</span><span id="__span-13-26">
+</span><span id="__span-13-27">
+</span><span id="__span-13-28"><span class="nd">@router</span><span class="o">.</span><span class="n">put</span><span class="p">(</span>
+</span><span id="__span-13-29">    <span class="s2">"/</span><span class="si">{item_id}</span><span class="s2">"</span><span class="p">,</span>
+</span><span id="__span-13-30"><span class="hll">    <span class="n">tags</span><span class="o">=</span><span class="p">[</span><span class="s2">"custom"</span><span class="p">],</span>
+</span></span><span id="__span-13-31"><span class="hll">    <span class="n">responses</span><span class="o">=</span><span class="p">{</span><span class="mi">403</span><span class="p">:</span> <span class="p">{</span><span class="s2">"description"</span><span class="p">:</span> <span class="s2">"Operation forbidden"</span><span class="p">}},</span>
+</span></span><span id="__span-13-32"><span class="p">)</span>
+</span><span id="__span-13-33"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">update_item</span><span class="p">(</span><span class="n">item_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+</span><span id="__span-13-34">    <span class="k">if</span> <span class="n">item_id</span> <span class="o">!=</span> <span class="s2">"plumbus"</span><span class="p">:</span>
+</span><span id="__span-13-35">        <span class="k">raise</span> <span class="n">HTTPException</span><span class="p">(</span>
+</span><span id="__span-13-36">            <span class="n">status_code</span><span class="o">=</span><span class="mi">403</span><span class="p">,</span> <span class="n">detail</span><span class="o">=</span><span class="s2">"You can only update the item: plumbus"</span>
+</span><span id="__span-13-37">        <span class="p">)</span>
+</span><span id="__span-13-38">    <span class="k">return</span> <span class="p">{</span><span class="s2">"item_id"</span><span class="p">:</span> <span class="n">item_id</span><span class="p">,</span> <span class="s2">"name"</span><span class="p">:</span> <span class="s2">"The great Plumbus"</span><span class="p">}</span>
+</span></code></pre></div>
+<div class="admonition tip">
+<p class="admonition-title">Tip</p>
+<p>This last path operation will have the combination of tags: <code>["items", "custom"]</code>.</p>
+<p>And it will also have both responses in the documentation, one for <code>404</code> and one for <code>403</code>.</p>
+</div>
+<h2 id="the-main-fastapi">The main <code>FastAPI</code><a class="headerlink" href="#the-main-fastapi" title="Permanent link">¶</a></h2>
+<p>Now, let's see the module at <code>app/main.py</code>.</p>
+<p>Here's where you import and use the class <code>FastAPI</code>.</p>
+<p>This will be the main file in your application that ties everything together.</p>
+<p>And as most of your logic will now live in its own specific module, the main file will be quite simple.</p>
+<h3 id="import-fastapi">Import <code>FastAPI</code><a class="headerlink" href="#import-fastapi" title="Permanent link">¶</a></h3>
+<p>You import and create a <code>FastAPI</code> class as normally.</p>
+<p>And we can even declare <a href="../dependencies/global-dependencies/">global dependencies</a> that will be combined with the dependencies for each <code>APIRouter</code>:</p>
+<div class="highlight"><span class="filename">app/main.py</span><pre><span></span><code><span id="__span-14-1"><span class="hll"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">Depends</span><span class="p">,</span> <span class="n">FastAPI</span>
+</span></span><span id="__span-14-2">
+</span><span id="__span-14-3"><span class="hll"><span class="kn">from</span><span class="w"> </span><span class="nn">.dependencies</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_query_token</span><span class="p">,</span> <span class="n">get_token_header</span>
+</span></span><span id="__span-14-4"><span class="kn">from</span><span class="w"> </span><span class="nn">.internal</span><span class="w"> </span><span class="kn">import</span> <span class="n">admin</span>
+</span><span id="__span-14-5"><span class="kn">from</span><span class="w"> </span><span class="nn">.routers</span><span class="w"> </span><span class="kn">import</span> <span class="n">items</span><span class="p">,</span> <span class="n">users</span>
+</span><span id="__span-14-6">
+</span><span id="__span-14-7"><span class="hll"><span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">(</span><span class="n">dependencies</span><span class="o">=</span><span class="p">[</span><span class="n">Depends</span><span class="p">(</span><span class="n">get_query_token</span><span class="p">)])</span>
+</span></span><span id="__span-14-8">
+</span><span id="__span-14-9">
+</span><span id="__span-14-10"><span class="n">app</span><span class="o">.</span><span class="n">include_router</span><span class="p">(</span><span class="n">users</span><span class="o">.</span><span class="n">router</span><span class="p">)</span>
+</span><span id="__span-14-11"><span class="n">app</span><span class="o">.</span><span class="n">include_router</span><span class="p">(</span><span class="n">items</span><span class="o">.</span><span class="n">router</span><span class="p">)</span>
+</span><span id="__span-14-12"><span class="n">app</span><span class="o">.</span><span class="n">include_router</span><span class="p">(</span>
+</span><span id="__span-14-13">    <span class="n">admin</span><span class="o">.</span><span class="n">router</span><span class="p">,</span>
+</span><span id="__span-14-14">    <span class="n">prefix</span><span class="o">=</span><span class="s2">"/admin"</span><span class="p">,</span>
+</span><span id="__span-14-15">    <span class="n">tags</span><span class="o">=</span><span class="p">[</span><span class="s2">"admin"</span><span class="p">],</span>
+</span><span id="__span-14-16">    <span class="n">dependencies</span><span class="o">=</span><span class="p">[</span><span class="n">Depends</span><span class="p">(</span><span class="n">get_token_header</span><span class="p">)],</span>
+</span><span id="__span-14-17">    <span class="n">responses</span><span class="o">=</span><span class="p">{</span><span class="mi">418</span><span class="p">:</span> <span class="p">{</span><span class="s2">"description"</span><span class="p">:</span> <span class="s2">"I'm a teapot"</span><span class="p">}},</span>
+</span><span id="__span-14-18"><span class="p">)</span>
+</span><span id="__span-14-19">
+</span><span id="__span-14-20">
+</span><span id="__span-14-21"><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)</span>
+</span><span id="__span-14-22"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">root</span><span class="p">():</span>
+</span><span id="__span-14-23">    <span class="k">return</span> <span class="p">{</span><span class="s2">"message"</span><span class="p">:</span> <span class="s2">"Hello Bigger Applications!"</span><span class="p">}</span>
+</span></code></pre></div>
+<h3 id="import-the-apirouter">Import the <code>APIRouter</code><a class="headerlink" href="#import-the-apirouter" title="Permanent link">¶</a></h3>
+<p>Now we import the other submodules that have <code>APIRouter</code>s:</p>
+<div class="highlight"><span class="filename">app/main.py</span><pre><span></span><code><span id="__span-15-1"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">Depends</span><span class="p">,</span> <span class="n">FastAPI</span>
+</span><span id="__span-15-2">
+</span><span id="__span-15-3"><span class="kn">from</span><span class="w"> </span><span class="nn">.dependencies</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_query_token</span><span class="p">,</span> <span class="n">get_token_header</span>
+</span><span id="__span-15-4"><span class="hll"><span class="kn">from</span><span class="w"> </span><span class="nn">.internal</span><span class="w"> </span><span class="kn">import</span> <span class="n">admin</span>
+</span></span><span id="__span-15-5"><span class="hll"><span class="kn">from</span><span class="w"> </span><span class="nn">.routers</span><span class="w"> </span><span class="kn">import</span> <span class="n">items</span><span class="p">,</span> <span class="n">users</span>
+</span></span><span id="__span-15-6">
+</span><span id="__span-15-7"><span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">(</span><span class="n">dependencies</span><span class="o">=</span><span class="p">[</span><span class="n">Depends</span><span class="p">(</span><span class="n">get_query_token</span><span class="p">)])</span>
+</span><span id="__span-15-8">
+</span><span id="__span-15-9">
+</span><span id="__span-15-10"><span class="n">app</span><span class="o">.</span><span class="n">include_router</span><span class="p">(</span><span class="n">users</span><span class="o">.</span><span class="n">router</span><span class="p">)</span>
+</span><span id="__span-15-11"><span class="n">app</span><span class="o">.</span><span class="n">include_router</span><span class="p">(</span><span class="n">items</span><span class="o">.</span><span class="n">router</span><span class="p">)</span>
+</span><span id="__span-15-12"><span class="n">app</span><span class="o">.</span><span class="n">include_router</span><span class="p">(</span>
+</span><span id="__span-15-13">    <span class="n">admin</span><span class="o">.</span><span class="n">router</span><span class="p">,</span>
+</span><span id="__span-15-14">    <span class="n">prefix</span><span class="o">=</span><span class="s2">"/admin"</span><span class="p">,</span>
+</span><span id="__span-15-15">    <span class="n">tags</span><span class="o">=</span><span class="p">[</span><span class="s2">"admin"</span><span class="p">],</span>
+</span><span id="__span-15-16">    <span class="n">dependencies</span><span class="o">=</span><span class="p">[</span><span class="n">Depends</span><span class="p">(</span><span class="n">get_token_header</span><span class="p">)],</span>
+</span><span id="__span-15-17">    <span class="n">responses</span><span class="o">=</span><span class="p">{</span><span class="mi">418</span><span class="p">:</span> <span class="p">{</span><span class="s2">"description"</span><span class="p">:</span> <span class="s2">"I'm a teapot"</span><span class="p">}},</span>
+</span><span id="__span-15-18"><span class="p">)</span>
+</span><span id="__span-15-19">
+</span><span id="__span-15-20">
+</span><span id="__span-15-21"><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)</span>
+</span><span id="__span-15-22"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">root</span><span class="p">():</span>
+</span><span id="__span-15-23">    <span class="k">return</span> <span class="p">{</span><span class="s2">"message"</span><span class="p">:</span> <span class="s2">"Hello Bigger Applications!"</span><span class="p">}</span>
+</span></code></pre></div>
+<p>As the files <code>app/routers/users.py</code> and <code>app/routers/items.py</code> are submodules that are part of the same Python package <code>app</code>, we can use a single dot <code>.</code> to import them using "relative imports".</p>
+<h3 id="how-the-importing-works">How the importing works<a class="headerlink" href="#how-the-importing-works" title="Permanent link">¶</a></h3>
+<p>The section:</p>
+<div class="highlight"><pre><span></span><code><span id="__span-16-1"><span class="kn">from</span><span class="w"> </span><span class="nn">.routers</span><span class="w"> </span><span class="kn">import</span> <span class="n">items</span><span class="p">,</span> <span class="n">users</span>
+</span></code></pre></div>
+<p>means:</p>
+<ul>
+<li>Starting in the same package that this module (the file <code>app/main.py</code>) lives in (the directory <code>app/</code>)...</li>
+<li>look for the subpackage <code>routers</code> (the directory at <code>app/routers/</code>)...</li>
+<li>and from it, import the submodule <code>items</code> (the file at <code>app/routers/items.py</code>) and <code>users</code> (the file at <code>app/routers/users.py</code>)...</li>
+</ul>
+<p>The module <code>items</code> will have a variable <code>router</code> (<code>items.router</code>). This is the same one we created in the file <code>app/routers/items.py</code>, it's an <code>APIRouter</code> object.</p>
+<p>And then we do the same for the module <code>users</code>.</p>
+<p>We could also import them like:</p>
+<div class="highlight"><pre><span></span><code><span id="__span-17-1"><span class="kn">from</span><span class="w"> </span><span class="nn">app.routers</span><span class="w"> </span><span class="kn">import</span> <span class="n">items</span><span class="p">,</span> <span class="n">users</span>
+</span></code></pre></div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The first version is a "relative import":</p>
+<div class="highlight"><pre><span></span><code><span id="__span-18-1"><span class="kn">from</span><span class="w"> </span><span class="nn">.routers</span><span class="w"> </span><span class="kn">import</span> <span class="n">items</span><span class="p">,</span> <span class="n">users</span>
+</span></code></pre></div>
+<p>The second version is an "absolute import":</p>
+<div class="highlight"><pre><span></span><code><span id="__span-19-1"><span class="kn">from</span><span class="w"> </span><span class="nn">app.routers</span><span class="w"> </span><span class="kn">import</span> <span class="n">items</span><span class="p">,</span> <span class="n">users</span>
+</span></code></pre></div>
+<p>To learn more about Python Packages and Modules, read <a href="https://docs.python.org/3/tutorial/modules.html">the official Python documentation about Modules</a>.</p>
+</div>
+<h3 id="avoid-name-collisions">Avoid name collisions<a class="headerlink" href="#avoid-name-collisions" title="Permanent link">¶</a></h3>
+<p>We are importing the submodule <code>items</code> directly, instead of importing just its variable <code>router</code>.</p>
+<p>This is because we also have another variable named <code>router</code> in the submodule <code>users</code>.</p>
+<p>If we had imported one after the other, like:</p>
+<div class="highlight"><pre><span></span><code><span id="__span-20-1"><span class="kn">from</span><span class="w"> </span><span class="nn">.routers.items</span><span class="w"> </span><span class="kn">import</span> <span class="n">router</span>
+</span><span id="__span-20-2"><span class="kn">from</span><span class="w"> </span><span class="nn">.routers.users</span><span class="w"> </span><span class="kn">import</span> <span class="n">router</span>
+</span></code></pre></div>
+<p>the <code>router</code> from <code>users</code> would overwrite the one from <code>items</code> and we wouldn't be able to use them at the same time.</p>
+<p>So, to be able to use both of them in the same file, we import the submodules directly:</p>
+<div class="highlight"><span class="filename">app/main.py</span><pre><span></span><code><span id="__span-21-1"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">Depends</span><span class="p">,</span> <span class="n">FastAPI</span>
+</span><span id="__span-21-2">
+</span><span id="__span-21-3"><span class="kn">from</span><span class="w"> </span><span class="nn">.dependencies</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_query_token</span><span class="p">,</span> <span class="n">get_token_header</span>
+</span><span id="__span-21-4"><span class="kn">from</span><span class="w"> </span><span class="nn">.internal</span><span class="w"> </span><span class="kn">import</span> <span class="n">admin</span>
+</span><span id="__span-21-5"><span class="hll"><span class="kn">from</span><span class="w"> </span><span class="nn">.routers</span><span class="w"> </span><span class="kn">import</span> <span class="n">items</span><span class="p">,</span> <span class="n">users</span>
+</span></span><span id="__span-21-6">
+</span><span id="__span-21-7"><span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">(</span><span class="n">dependencies</span><span class="o">=</span><span class="p">[</span><span class="n">Depends</span><span class="p">(</span><span class="n">get_query_token</span><span class="p">)])</span>
+</span><span id="__span-21-8">
+</span><span id="__span-21-9">
+</span><span id="__span-21-10"><span class="n">app</span><span class="o">.</span><span class="n">include_router</span><span class="p">(</span><span class="n">users</span><span class="o">.</span><span class="n">router</span><span class="p">)</span>
+</span><span id="__span-21-11"><span class="n">app</span><span class="o">.</span><span class="n">include_router</span><span class="p">(</span><span class="n">items</span><span class="o">.</span><span class="n">router</span><span class="p">)</span>
+</span><span id="__span-21-12"><span class="n">app</span><span class="o">.</span><span class="n">include_router</span><span class="p">(</span>
+</span><span id="__span-21-13">    <span class="n">admin</span><span class="o">.</span><span class="n">router</span><span class="p">,</span>
+</span><span id="__span-21-14">    <span class="n">prefix</span><span class="o">=</span><span class="s2">"/admin"</span><span class="p">,</span>
+</span><span id="__span-21-15">    <span class="n">tags</span><span class="o">=</span><span class="p">[</span><span class="s2">"admin"</span><span class="p">],</span>
+</span><span id="__span-21-16">    <span class="n">dependencies</span><span class="o">=</span><span class="p">[</span><span class="n">Depends</span><span class="p">(</span><span class="n">get_token_header</span><span class="p">)],</span>
+</span><span id="__span-21-17">    <span class="n">responses</span><span class="o">=</span><span class="p">{</span><span class="mi">418</span><span class="p">:</span> <span class="p">{</span><span class="s2">"description"</span><span class="p">:</span> <span class="s2">"I'm a teapot"</span><span class="p">}},</span>
+</span><span id="__span-21-18"><span class="p">)</span>
+</span><span id="__span-21-19">
+</span><span id="__span-21-20">
+</span><span id="__span-21-21"><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)</span>
+</span><span id="__span-21-22"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">root</span><span class="p">():</span>
+</span><span id="__span-21-23">    <span class="k">return</span> <span class="p">{</span><span class="s2">"message"</span><span class="p">:</span> <span class="s2">"Hello Bigger Applications!"</span><span class="p">}</span>
+</span></code></pre></div>
+<h3 id="include-the-apirouters-for-users-and-items">Include the <code>APIRouter</code>s for <code>users</code> and <code>items</code><a class="headerlink" href="#include-the-apirouters-for-users-and-items" title="Permanent link">¶</a></h3>
+<p>Now, let's include the <code>router</code>s from the submodules <code>users</code> and <code>items</code>:</p>
+<div class="highlight"><span class="filename">app/main.py</span><pre><span></span><code><span id="__span-22-1"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">Depends</span><span class="p">,</span> <span class="n">FastAPI</span>
+</span><span id="__span-22-2">
+</span><span id="__span-22-3"><span class="kn">from</span><span class="w"> </span><span class="nn">.dependencies</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_query_token</span><span class="p">,</span> <span class="n">get_token_header</span>
+</span><span id="__span-22-4"><span class="kn">from</span><span class="w"> </span><span class="nn">.internal</span><span class="w"> </span><span class="kn">import</span> <span class="n">admin</span>
+</span><span id="__span-22-5"><span class="kn">from</span><span class="w"> </span><span class="nn">.routers</span><span class="w"> </span><span class="kn">import</span> <span class="n">items</span><span class="p">,</span> <span class="n">users</span>
+</span><span id="__span-22-6">
+</span><span id="__span-22-7"><span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">(</span><span class="n">dependencies</span><span class="o">=</span><span class="p">[</span><span class="n">Depends</span><span class="p">(</span><span class="n">get_query_token</span><span class="p">)])</span>
+</span><span id="__span-22-8">
+</span><span id="__span-22-9">
+</span><span id="__span-22-10"><span class="hll"><span class="n">app</span><span class="o">.</span><span class="n">include_router</span><span class="p">(</span><span class="n">users</span><span class="o">.</span><span class="n">router</span><span class="p">)</span>
+</span></span><span id="__span-22-11"><span class="hll"><span class="n">app</span><span class="o">.</span><span class="n">include_router</span><span class="p">(</span><span class="n">items</span><span class="o">.</span><span class="n">router</span><span class="p">)</span>
+</span></span><span id="__span-22-12"><span class="n">app</span><span class="o">.</span><span class="n">include_router</span><span class="p">(</span>
+</span><span id="__span-22-13">    <span class="n">admin</span><span class="o">.</span><span class="n">router</span><span class="p">,</span>
+</span><span id="__span-22-14">    <span class="n">prefix</span><span class="o">=</span><span class="s2">"/admin"</span><span class="p">,</span>
+</span><span id="__span-22-15">    <span class="n">tags</span><span class="o">=</span><span class="p">[</span><span class="s2">"admin"</span><span class="p">],</span>
+</span><span id="__span-22-16">    <span class="n">dependencies</span><span class="o">=</span><span class="p">[</span><span class="n">Depends</span><span class="p">(</span><span class="n">get_token_header</span><span class="p">)],</span>
+</span><span id="__span-22-17">    <span class="n">responses</span><span class="o">=</span><span class="p">{</span><span class="mi">418</span><span class="p">:</span> <span class="p">{</span><span class="s2">"description"</span><span class="p">:</span> <span class="s2">"I'm a teapot"</span><span class="p">}},</span>
+</span><span id="__span-22-18"><span class="p">)</span>
+</span><span id="__span-22-19">
+</span><span id="__span-22-20">
+</span><span id="__span-22-21"><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)</span>
+</span><span id="__span-22-22"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">root</span><span class="p">():</span>
+</span><span id="__span-22-23">    <span class="k">return</span> <span class="p">{</span><span class="s2">"message"</span><span class="p">:</span> <span class="s2">"Hello Bigger Applications!"</span><span class="p">}</span>
+</span></code></pre></div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p><code>users.router</code> contains the <code>APIRouter</code> inside of the file <code>app/routers/users.py</code>.</p>
+<p>And <code>items.router</code> contains the <code>APIRouter</code> inside of the file <code>app/routers/items.py</code>.</p>
+</div>
+<p>With <code>app.include_router()</code> we can add each <code>APIRouter</code> to the main <code>FastAPI</code> application.</p>
+<p>It will include all the routes from that router as part of it.</p>
+<div class="admonition note">
+<p class="admonition-title">Technical Details</p>
+<p>FastAPI keeps the original <code>APIRouter</code> and its <code>APIRoute</code>s active when the router is included in the main application.</p>
+<p>That means custom <code>APIRouter</code> and <code>APIRoute</code> subclasses can still participate after the router is included.</p>
+</div>
+<div class="admonition tip">
+<p class="admonition-title">Tip</p>
+<p>You don't have to worry about performance when including routers.</p>
+<p>This is designed to be lightweight and to avoid adding overhead to each request.</p>
+<p>So it won't affect performance. ⚡</p>
+</div>
+<h3 id="include-an-apirouter-with-a-custom-prefix-tags-responses-and-dependencies">Include an <code>APIRouter</code> with a custom <code>prefix</code>, <code>tags</code>, <code>responses</code>, and <code>dependencies</code><a class="headerlink" href="#include-an-apirouter-with-a-custom-prefix-tags-responses-and-dependencies" title="Permanent link">¶</a></h3>
+<p>Now, let's imagine your organization gave you the <code>app/internal/admin.py</code> file.</p>
+<p>It contains an <code>APIRouter</code> with some admin <em>path operations</em> that your organization shares between several projects.</p>
+<p>For this example it will be super simple. But let's say that because it is shared with other projects in the organization, we cannot modify it and add a <code>prefix</code>, <code>dependencies</code>, <code>tags</code>, etc. directly to the <code>APIRouter</code>:</p>
+<div class="highlight"><span class="filename">app/internal/admin.py</span><pre><span></span><code><span id="__span-23-1"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">APIRouter</span>
+</span><span id="__span-23-2">
+</span><span id="__span-23-3"><span class="hll"><span class="n">router</span> <span class="o">=</span> <span class="n">APIRouter</span><span class="p">()</span>
+</span></span><span id="__span-23-4">
+</span><span id="__span-23-5">
+</span><span id="__span-23-6"><span class="nd">@router</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)</span>
+</span><span id="__span-23-7"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">update_admin</span><span class="p">():</span>
+</span><span id="__span-23-8">    <span class="k">return</span> <span class="p">{</span><span class="s2">"message"</span><span class="p">:</span> <span class="s2">"Admin getting schwifty"</span><span class="p">}</span>
+</span></code></pre></div>
+<p>But we still want to set a custom <code>prefix</code> when including the <code>APIRouter</code> so that all its <em>path operations</em> start with <code>/admin</code>, we want to secure it with the <code>dependencies</code> we already have for this project, and we want to include <code>tags</code> and <code>responses</code>.</p>
+<p>We can declare all that without having to modify the original <code>APIRouter</code> by passing those parameters to <code>app.include_router()</code>:</p>
+<div class="highlight"><span class="filename">app/main.py</span><pre><span></span><code><span id="__span-24-1"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">Depends</span><span class="p">,</span> <span class="n">FastAPI</span>
+</span><span id="__span-24-2">
+</span><span id="__span-24-3"><span class="kn">from</span><span class="w"> </span><span class="nn">.dependencies</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_query_token</span><span class="p">,</span> <span class="n">get_token_header</span>
+</span><span id="__span-24-4"><span class="kn">from</span><span class="w"> </span><span class="nn">.internal</span><span class="w"> </span><span class="kn">import</span> <span class="n">admin</span>
+</span><span id="__span-24-5"><span class="kn">from</span><span class="w"> </span><span class="nn">.routers</span><span class="w"> </span><span class="kn">import</span> <span class="n">items</span><span class="p">,</span> <span class="n">users</span>
+</span><span id="__span-24-6">
+</span><span id="__span-24-7"><span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">(</span><span class="n">dependencies</span><span class="o">=</span><span class="p">[</span><span class="n">Depends</span><span class="p">(</span><span class="n">get_query_token</span><span class="p">)])</span>
+</span><span id="__span-24-8">
+</span><span id="__span-24-9">
+</span><span id="__span-24-10"><span class="n">app</span><span class="o">.</span><span class="n">include_router</span><span class="p">(</span><span class="n">users</span><span class="o">.</span><span class="n">router</span><span class="p">)</span>
+</span><span id="__span-24-11"><span class="n">app</span><span class="o">.</span><span class="n">include_router</span><span class="p">(</span><span class="n">items</span><span class="o">.</span><span class="n">router</span><span class="p">)</span>
+</span><span id="__span-24-12"><span class="n">app</span><span class="o">.</span><span class="n">include_router</span><span class="p">(</span>
+</span><span id="__span-24-13">    <span class="n">admin</span><span class="o">.</span><span class="n">router</span><span class="p">,</span>
+</span><span id="__span-24-14"><span class="hll">    <span class="n">prefix</span><span class="o">=</span><span class="s2">"/admin"</span><span class="p">,</span>
+</span></span><span id="__span-24-15"><span class="hll">    <span class="n">tags</span><span class="o">=</span><span class="p">[</span><span class="s2">"admin"</span><span class="p">],</span>
+</span></span><span id="__span-24-16"><span class="hll">    <span class="n">dependencies</span><span class="o">=</span><span class="p">[</span><span class="n">Depends</span><span class="p">(</span><span class="n">get_token_header</span><span class="p">)],</span>
+</span></span><span id="__span-24-17"><span class="hll">    <span class="n">responses</span><span class="o">=</span><span class="p">{</span><span class="mi">418</span><span class="p">:</span> <span class="p">{</span><span class="s2">"description"</span><span class="p">:</span> <span class="s2">"I'm a teapot"</span><span class="p">}},</span>
+</span></span><span id="__span-24-18"><span class="p">)</span>
+</span><span id="__span-24-19">
+</span><span id="__span-24-20">
+</span><span id="__span-24-21"><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)</span>
+</span><span id="__span-24-22"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">root</span><span class="p">():</span>
+</span><span id="__span-24-23">    <span class="k">return</span> <span class="p">{</span><span class="s2">"message"</span><span class="p">:</span> <span class="s2">"Hello Bigger Applications!"</span><span class="p">}</span>
+</span></code></pre></div>
+<p>That way, the original <code>APIRouter</code> will stay unmodified, so we can still share that same <code>app/internal/admin.py</code> file with other projects in the organization.</p>
+<p>The result is that in our app, each of the <em>path operations</em> from the <code>admin</code> module will have:</p>
+<ul>
+<li>The prefix <code>/admin</code>.</li>
+<li>The tag <code>admin</code>.</li>
+<li>The dependency <code>get_token_header</code>.</li>
+<li>The response <code>418</code>. 🍵</li>
+</ul>
+<p>But that will only affect that <code>APIRouter</code> in our app, not in any other code that uses it.</p>
+<p>So, for example, other projects could use the same <code>APIRouter</code> with a different authentication method.</p>
+<h3 id="include-a-path-operation">Include a <em>path operation</em><a class="headerlink" href="#include-a-path-operation" title="Permanent link">¶</a></h3>
+<p>We can also add <em>path operations</em> directly to the <code>FastAPI</code> app.</p>
+<p>Here we do it... just to show that we can 🤷:</p>
+<div class="highlight"><span class="filename">app/main.py</span><pre><span></span><code><span id="__span-25-1"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">Depends</span><span class="p">,</span> <span class="n">FastAPI</span>
+</span><span id="__span-25-2">
+</span><span id="__span-25-3"><span class="kn">from</span><span class="w"> </span><span class="nn">.dependencies</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_query_token</span><span class="p">,</span> <span class="n">get_token_header</span>
+</span><span id="__span-25-4"><span class="kn">from</span><span class="w"> </span><span class="nn">.internal</span><span class="w"> </span><span class="kn">import</span> <span class="n">admin</span>
+</span><span id="__span-25-5"><span class="kn">from</span><span class="w"> </span><span class="nn">.routers</span><span class="w"> </span><span class="kn">import</span> <span class="n">items</span><span class="p">,</span> <span class="n">users</span>
+</span><span id="__span-25-6">
+</span><span id="__span-25-7"><span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">(</span><span class="n">dependencies</span><span class="o">=</span><span class="p">[</span><span class="n">Depends</span><span class="p">(</span><span class="n">get_query_token</span><span class="p">)])</span>
+</span><span id="__span-25-8">
+</span><span id="__span-25-9">
+</span><span id="__span-25-10"><span class="n">app</span><span class="o">.</span><span class="n">include_router</span><span class="p">(</span><span class="n">users</span><span class="o">.</span><span class="n">router</span><span class="p">)</span>
+</span><span id="__span-25-11"><span class="n">app</span><span class="o">.</span><span class="n">include_router</span><span class="p">(</span><span class="n">items</span><span class="o">.</span><span class="n">router</span><span class="p">)</span>
+</span><span id="__span-25-12"><span class="n">app</span><span class="o">.</span><span class="n">include_router</span><span class="p">(</span>
+</span><span id="__span-25-13">    <span class="n">admin</span><span class="o">.</span><span class="n">router</span><span class="p">,</span>
+</span><span id="__span-25-14">    <span class="n">prefix</span><span class="o">=</span><span class="s2">"/admin"</span><span class="p">,</span>
+</span><span id="__span-25-15">    <span class="n">tags</span><span class="o">=</span><span class="p">[</span><span class="s2">"admin"</span><span class="p">],</span>
+</span><span id="__span-25-16">    <span class="n">dependencies</span><span class="o">=</span><span class="p">[</span><span class="n">Depends</span><span class="p">(</span><span class="n">get_token_header</span><span class="p">)],</span>
+</span><span id="__span-25-17">    <span class="n">responses</span><span class="o">=</span><span class="p">{</span><span class="mi">418</span><span class="p">:</span> <span class="p">{</span><span class="s2">"description"</span><span class="p">:</span> <span class="s2">"I'm a teapot"</span><span class="p">}},</span>
+</span><span id="__span-25-18"><span class="p">)</span>
+</span><span id="__span-25-19">
+</span><span id="__span-25-20">
+</span><span id="__span-25-21"><span class="hll"><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)</span>
+</span></span><span id="__span-25-22"><span class="hll"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">root</span><span class="p">():</span>
+</span></span><span id="__span-25-23"><span class="hll">    <span class="k">return</span> <span class="p">{</span><span class="s2">"message"</span><span class="p">:</span> <span class="s2">"Hello Bigger Applications!"</span><span class="p">}</span>
+</span></span></code></pre></div>
+<p>and it will work correctly, together with all the other <em>path operations</em> added with <code>app.include_router()</code>.</p>
+<div class="admonition note">
+<p class="admonition-title">Very Technical Details</p>
+<p><strong>Note</strong>: this is a very technical detail that you probably can <strong>just skip</strong>.</p>
+<hr>
+<p>The <code>APIRouter</code>s are not "mounted", they are not isolated from the rest of the application.</p>
+<p>This is because we want to include their <em>path operations</em> in the OpenAPI schema and the user interfaces.</p>
+<p>FastAPI keeps the original routers and path operations active, and combines the router prefixes, dependencies, tags, responses, and other metadata when handling requests and generating OpenAPI.</p>
+</div>
+<h2 id="configure-the-entrypoint-in-pyproject-toml">Configure the <code>entrypoint</code> in <code>pyproject.toml</code><a class="headerlink" href="#configure-the-entrypoint-in-pyproject-toml" title="Permanent link">¶</a></h2>
+<p>As your FastAPI <code>app</code> object lives in <code>app/main.py</code>, you can configure the <code>entrypoint</code> in your <code>pyproject.toml</code> file like this:</p>
+<div class="highlight"><pre><span></span><code><span id="__span-26-1"><span class="k">[tool.fastapi]</span>
+</span><span id="__span-26-2"><span class="n">entrypoint</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"app.main:app"</span>
+</span></code></pre></div>
+<p>that is equivalent to importing like:</p>
+<div class="highlight"><pre><span></span><code><span id="__span-27-1"><span class="kn">from</span><span class="w"> </span><span class="nn">app.main</span><span class="w"> </span><span class="kn">import</span> <span class="n">app</span>
+</span></code></pre></div>
+<p>That way the <code>fastapi</code> command will know where to find your app.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>You could also pass the path to the command, like:</p>
+<div class="highlight"><pre><span></span><code><span id="__span-28-1"><span class="gp">$ </span>uv<span class="w"> </span>run<span class="w"> </span>fastapi<span class="w"> </span>dev<span class="w"> </span>app/main.py
+</span></code></pre></div>
+<p>But you would have to remember to pass the correct path every time you call the <code>fastapi</code> command.</p>
+<p>Additionally, other tools might not be able to find it, for example the <a href="../../editor-support/">VS Code Extension</a> or <a href="https://fastapicloud.com">FastAPI Cloud</a>, so it is recommended to use the <code>entrypoint</code> in <code>pyproject.toml</code>.</p>
+</div>
+<h2 id="check-the-automatic-api-docs">Check the automatic API docs<a class="headerlink" href="#check-the-automatic-api-docs" title="Permanent link">¶</a></h2>
+<p>Now, run your app:</p>
+<div class="termy">
+
+<div class="highlight"><pre><span></span><code><span id="__span-29-1"><span class="gp">$ </span>uv<span class="w"> </span>run<span class="w"> </span>fastapi<span class="w"> </span>dev
+</span><span id="__span-29-2">
+</span><span id="__span-29-3"><span class="go">&lt;span style="color: green;"&gt;INFO&lt;/span&gt;:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)</span>
+</span></code></pre></div>
+
+</div>
+
+<p>And open the docs at <a href="http://127.0.0.1:8000/docs">http://127.0.0.1:8000/docs</a>.</p>
+<p>You will see the automatic API docs, including the paths from all the submodules, using the correct paths (and prefixes) and the correct tags:</p>
+<p><img src="/img/tutorial/bigger-applications/image01.png"></p>
+<h2 id="include-the-same-router-multiple-times-with-different-prefix">Include the same router multiple times with different <code>prefix</code><a class="headerlink" href="#include-the-same-router-multiple-times-with-different-prefix" title="Permanent link">¶</a></h2>
+<p>You can also use <code>.include_router()</code> multiple times with the <em>same</em> router using different prefixes.</p>
+<p>This could be useful, for example, to expose the same API under different prefixes, e.g. <code>/api/v1</code> and <code>/api/latest</code>.</p>
+<p>This is an advanced usage that you might not really need, but it's there in case you do.</p>
+<h2 id="include-an-apirouter-in-another">Include an <code>APIRouter</code> in another<a class="headerlink" href="#include-an-apirouter-in-another" title="Permanent link">¶</a></h2>
+<p>The same way you can include an <code>APIRouter</code> in a <code>FastAPI</code> application, you can include an <code>APIRouter</code> in another <code>APIRouter</code> using:</p>
+<div class="highlight"><pre><span></span><code><span id="__span-30-1"><span class="n">router</span><span class="o">.</span><span class="n">include_router</span><span class="p">(</span><span class="n">other_router</span><span class="p">)</span>
+</span></code></pre></div>
+<p>You can do this before or after including <code>router</code> in the <code>FastAPI</code> app. FastAPI will still include the <em>path operations</em> from <code>other_router</code> in routing and OpenAPI.</p>
+<p>The same applies to <em>path operations</em> added later to the routers. They will be visible through the earlier inclusion too.</p>
+<div class="admonition warning">
+<p class="admonition-title">Technical Details</p>
+<p>Avoid directly mutating <code>router.routes</code> after including a router. FastAPI treats router inclusion as live, so the original router and its routes remain part of routing and OpenAPI generation.</p>
+<p>Use documented APIs such as path operation decorators and <code>.include_router()</code> to add routes and routers.</p>
+<p>Treat <code>router.routes</code> as a lower-level route tree that can contain route definitions and included routers, and avoid relying on it as a flat list of final path operations.</p>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+</body></html>

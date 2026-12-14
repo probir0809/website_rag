@@ -67,6 +67,10 @@ def test_fastapi_config_loads_and_scopes_correctly() -> None:
     assert not cfg.is_in_scope("https://fastapi.tiangolo.com/img/logo.png")
     # English pages whose first path segment happens to be short are kept
     assert cfg.is_in_scope("https://fastapi.tiangolo.com/async/")
+    # Images are not crawl targets but are the site's own (enrichment may fetch them)
+    assert cfg.is_own_host("https://fastapi.tiangolo.com/img/logo.png")
+    assert not cfg.is_own_host("https://img.shields.io/badge/x.svg")
+    assert not cfg.is_own_host("data:image/png;base64,AAAA")
 
 
 def test_resolve_site_unknown_lists_available() -> None:

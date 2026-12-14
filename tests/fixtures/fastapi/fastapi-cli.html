@@ -1,0 +1,128 @@
+<!doctype html>
+<!-- source: https://fastapi.tiangolo.com/fastapi-cli/ (fetched 2026-12-14) -->
+<html lang="en"><head><title>FastAPI CLI - FastAPI</title></head><body>
+<article class="md-content__inner md-typeset">
+                
+                  
+
+  
+  
+
+
+<h1 id="fastapi-cli">FastAPI CLI<a class="headerlink" href="#fastapi-cli" title="Permanent link">¶</a></h1>
+<details>
+<summary>AI coding agents</summary>
+<p>Use the official FastAPI skill for your installed version. Install it from your project directory:</p>
+<div class="highlight"><pre><span></span><code><span id="__span-0-1">uvx<span class="w"> </span>library-skills
+</span></code></pre></div>
+<p>See <a href="../ai-development/">Develop with AI</a>.</p>
+</details>
+<p><strong>FastAPI <abbr title="command line interface">CLI</abbr></strong> is a command line program that you can use to serve your FastAPI app, manage your FastAPI project, and more.</p>
+<p>When you add FastAPI to your project (e.g. with <code>uv add "fastapi[standard]"</code>), it comes with a command line program you can run in the terminal.</p>
+<p>To run your FastAPI app for development, you can use the <code>fastapi dev</code> command:</p>
+<div class="termy">
+
+<div class="highlight"><pre><span></span><code><span id="__span-1-1"><span class="gp">$ </span>&lt;font<span class="w"> </span><span class="nv">color</span><span class="o">=</span><span class="s2">"#4E9A06"</span>&gt;fastapi&lt;/font&gt;<span class="w"> </span>dev
+</span><span id="__span-1-2">
+</span><span id="__span-1-3"><span class="go">  &lt;span style="background-color:#009485"&gt;&lt;font color="#D3D7CF"&gt; FastAPI &lt;/font&gt;&lt;/span&gt;  Starting development server 🚀</span>
+</span><span id="__span-1-4">
+</span><span id="__span-1-5"><span class="go">             Searching for package file structure from directories with</span>
+</span><span id="__span-1-6"><span class="go">             &lt;font color="#3465A4"&gt;__init__.py&lt;/font&gt; files</span>
+</span><span id="__span-1-7"><span class="go">             Importing from &lt;font color="#75507B"&gt;/home/user/code/&lt;/font&gt;&lt;font color="#AD7FA8"&gt;awesomeapp&lt;/font&gt;</span>
+</span><span id="__span-1-8">
+</span><span id="__span-1-9"><span class="go">   &lt;span style="background-color:#007166"&gt;&lt;font color="#D3D7CF"&gt; module &lt;/font&gt;&lt;/span&gt;  🐍 main.py</span>
+</span><span id="__span-1-10">
+</span><span id="__span-1-11"><span class="go">     &lt;span style="background-color:#007166"&gt;&lt;font color="#D3D7CF"&gt; code &lt;/font&gt;&lt;/span&gt;  Importing the FastAPI app object from the module with the</span>
+</span><span id="__span-1-12"><span class="go">             following code:</span>
+</span><span id="__span-1-13">
+</span><span id="__span-1-14"><span class="go">             &lt;u style="text-decoration-style:solid"&gt;from &lt;/u&gt;&lt;u style="text-decoration-style:solid"&gt;&lt;b&gt;main&lt;/b&gt;&lt;/u&gt;&lt;u style="text-decoration-style:solid"&gt; import &lt;/u&gt;&lt;u style="text-decoration-style:solid"&gt;&lt;b&gt;app&lt;/b&gt;&lt;/u&gt;</span>
+</span><span id="__span-1-15">
+</span><span id="__span-1-16"><span class="go">      &lt;span style="background-color:#007166"&gt;&lt;font color="#D3D7CF"&gt; app &lt;/font&gt;&lt;/span&gt;  Using import string: &lt;font color="#3465A4"&gt;main:app&lt;/font&gt;</span>
+</span><span id="__span-1-17">
+</span><span id="__span-1-18"><span class="go">   &lt;span style="background-color:#007166"&gt;&lt;font color="#D3D7CF"&gt; server &lt;/font&gt;&lt;/span&gt;  Server started at &lt;font color="#729FCF"&gt;&lt;u style="text-decoration-style:solid"&gt;http://127.0.0.1:8000&lt;/u&gt;&lt;/font&gt;</span>
+</span><span id="__span-1-19"><span class="go">   &lt;span style="background-color:#007166"&gt;&lt;font color="#D3D7CF"&gt; server &lt;/font&gt;&lt;/span&gt;  Documentation at &lt;font color="#729FCF"&gt;&lt;u style="text-decoration-style:solid"&gt;http://127.0.0.1:8000/docs&lt;/u&gt;&lt;/font&gt;</span>
+</span><span id="__span-1-20">
+</span><span id="__span-1-21"><span class="go">      &lt;span style="background-color:#007166"&gt;&lt;font color="#D3D7CF"&gt; tip &lt;/font&gt;&lt;/span&gt;  Running in development mode, for production use:</span>
+</span><span id="__span-1-22"><span class="go">             &lt;b&gt;fastapi run&lt;/b&gt;</span>
+</span><span id="__span-1-23">
+</span><span id="__span-1-24"><span class="go">             Logs:</span>
+</span><span id="__span-1-25">
+</span><span id="__span-1-26"><span class="go">     &lt;span style="background-color:#007166"&gt;&lt;font color="#D3D7CF"&gt; INFO &lt;/font&gt;&lt;/span&gt;  Will watch for changes in these directories:</span>
+</span><span id="__span-1-27"><span class="go">             &lt;b&gt;[&lt;/b&gt;&lt;font color="#4E9A06"&gt;&amp;apos;/home/user/code/awesomeapp&amp;apos;&lt;/font&gt;&lt;b&gt;]&lt;/b&gt;</span>
+</span><span id="__span-1-28"><span class="go">     &lt;span style="background-color:#007166"&gt;&lt;font color="#D3D7CF"&gt; INFO &lt;/font&gt;&lt;/span&gt;  Uvicorn running on &lt;font color="#729FCF"&gt;&lt;u style="text-decoration-style:solid"&gt;http://127.0.0.1:8000&lt;/u&gt;&lt;/font&gt; &lt;b&gt;(&lt;/b&gt;Press CTRL+C to</span>
+</span><span id="__span-1-29"><span class="go">             quit&lt;b&gt;)&lt;/b&gt;</span>
+</span><span id="__span-1-30"><span class="go">     &lt;span style="background-color:#007166"&gt;&lt;font color="#D3D7CF"&gt; INFO &lt;/font&gt;&lt;/span&gt;  Started reloader process &lt;b&gt;[&lt;/b&gt;&lt;font color="#34E2E2"&gt;&lt;b&gt;383138&lt;/b&gt;&lt;/font&gt;&lt;b&gt;]&lt;/b&gt; using WatchFiles</span>
+</span><span id="__span-1-31"><span class="go">     &lt;span style="background-color:#007166"&gt;&lt;font color="#D3D7CF"&gt; INFO &lt;/font&gt;&lt;/span&gt;  Started server process &lt;b&gt;[&lt;/b&gt;&lt;font color="#34E2E2"&gt;&lt;b&gt;383153&lt;/b&gt;&lt;/font&gt;&lt;b&gt;]&lt;/b&gt;</span>
+</span><span id="__span-1-32"><span class="go">     &lt;span style="background-color:#007166"&gt;&lt;font color="#D3D7CF"&gt; INFO &lt;/font&gt;&lt;/span&gt;  Waiting for application startup.</span>
+</span><span id="__span-1-33"><span class="go">     &lt;span style="background-color:#007166"&gt;&lt;font color="#D3D7CF"&gt; INFO &lt;/font&gt;&lt;/span&gt;  Application startup complete.</span>
+</span></code></pre></div>
+
+</div>
+
+<div class="admonition tip">
+<p class="admonition-title">Tip</p>
+<p>For production you would use <code>fastapi run</code> instead of <code>fastapi dev</code>. 🚀</p>
+</div>
+<p>Internally, <strong>FastAPI CLI</strong> uses <a href="https://uvicorn.dev">Uvicorn</a>, a high-performance, production-ready, ASGI server. 😎</p>
+<p>The <code>fastapi</code> CLI will try to detect automatically the FastAPI app to run, assuming it's an object called <code>app</code> in a file <code>main.py</code> (or a couple other variants).</p>
+<p>But you can configure explicitly the app to use.</p>
+<h2 id="configure-the-app-entrypoint-in-pyproject-toml">Configure the app <code>entrypoint</code> in <code>pyproject.toml</code><a class="headerlink" href="#configure-the-app-entrypoint-in-pyproject-toml" title="Permanent link">¶</a></h2>
+<p>You can configure where your app is located in a <code>pyproject.toml</code> file like:</p>
+<div class="highlight"><pre><span></span><code><span id="__span-2-1"><span class="k">[tool.fastapi]</span>
+</span><span id="__span-2-2"><span class="n">entrypoint</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"main:app"</span>
+</span></code></pre></div>
+<p>That <code>entrypoint</code> will tell the <code>fastapi</code> command that it should import the app like:</p>
+<div class="highlight"><pre><span></span><code><span id="__span-3-1"><span class="kn">from</span><span class="w"> </span><span class="nn">main</span><span class="w"> </span><span class="kn">import</span> <span class="n">app</span>
+</span></code></pre></div>
+<p>If your code was structured like:</p>
+<div class="highlight"><pre><span></span><code><span id="__span-4-1">.
+</span><span id="__span-4-2">├── backend
+</span><span id="__span-4-3">│&nbsp;&nbsp; ├── main.py
+</span><span id="__span-4-4">│&nbsp;&nbsp; ├── __init__.py
+</span></code></pre></div>
+<p>Then you would set the <code>entrypoint</code> as:</p>
+<div class="highlight"><pre><span></span><code><span id="__span-5-1"><span class="k">[tool.fastapi]</span>
+</span><span id="__span-5-2"><span class="n">entrypoint</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"backend.main:app"</span>
+</span></code></pre></div>
+<p>which would be equivalent to:</p>
+<div class="highlight"><pre><span></span><code><span id="__span-6-1"><span class="kn">from</span><span class="w"> </span><span class="nn">backend.main</span><span class="w"> </span><span class="kn">import</span> <span class="n">app</span>
+</span></code></pre></div>
+<h3 id="fastapi-dev-with-path-or-with-entrypoint-cli-option"><code>fastapi dev</code> with path or with <code>--entrypoint</code> CLI option<a class="headerlink" href="#fastapi-dev-with-path-or-with-entrypoint-cli-option" title="Permanent link">¶</a></h3>
+<p>You can also pass the file path to the <code>fastapi dev</code> command, and it will guess the FastAPI app object to use:</p>
+<div class="highlight"><pre><span></span><code><span id="__span-7-1"><span class="gp">$ </span>uv<span class="w"> </span>run<span class="w"> </span>fastapi<span class="w"> </span>dev<span class="w"> </span>main.py
+</span></code></pre></div>
+<p>Or, you can also pass the <code>--entrypoint</code> option to the <code>fastapi dev</code> command:</p>
+<div class="highlight"><pre><span></span><code><span id="__span-8-1"><span class="gp">$ </span>uv<span class="w"> </span>run<span class="w"> </span>fastapi<span class="w"> </span>dev<span class="w"> </span>--entrypoint<span class="w"> </span>main:app
+</span></code></pre></div>
+<p>But you would have to remember to pass the correct path\entrypoint every time you call the <code>fastapi</code> command.</p>
+<p>Additionally, other tools might not be able to find it, for example the <a href="../editor-support/">VS Code Extension</a> or <a href="https://fastapicloud.com">FastAPI Cloud</a>, so it is recommended to use the <code>entrypoint</code> in <code>pyproject.toml</code>.</p>
+<h2 id="fastapi-dev"><code>fastapi dev</code><a class="headerlink" href="#fastapi-dev" title="Permanent link">¶</a></h2>
+<p>Running <code>fastapi dev</code> initiates development mode.</p>
+<p>By default, <strong>auto-reload</strong> is enabled, automatically reloading the server when you make changes to your code. This is resource-intensive and could be less stable than when it's disabled. You should only use it for development. It also listens on the IP address <code>127.0.0.1</code>, which is the IP for your machine to communicate with itself alone (<code>localhost</code>).</p>
+<p>Before importing your app, <code>fastapi dev</code> sets the <code>FASTAPI_ENV</code> environment variable to <code>development</code>. If <code>FASTAPI_ENV</code> is already set, its existing value is preserved. This lets app startup code choose development-friendly behavior while allowing you to provide an app-specific environment such as <code>staging</code>.</p>
+<p>The conventional <code>FASTAPI_ENV</code> values are <code>development</code> and <code>production</code>. <code>fastapi run</code> currently leaves <code>FASTAPI_ENV</code> unchanged, so set it explicitly if your app needs to detect production mode.</p>
+<h2 id="fastapi-run"><code>fastapi run</code><a class="headerlink" href="#fastapi-run" title="Permanent link">¶</a></h2>
+<p>Executing <code>fastapi run</code> starts FastAPI in production mode.</p>
+<p>By default, <strong>auto-reload</strong> is disabled. It also listens on the IP address <code>0.0.0.0</code>, which means all the available IP addresses, this way it will be publicly accessible to anyone that can communicate with the machine. This is how you would normally run it in production, for example, in a container.</p>
+<p>In most cases you would (and should) have a "termination proxy" handling HTTPS for you on top, this will depend on how you deploy your application, your provider might do this for you, or you might need to set it up yourself.</p>
+<div class="admonition tip">
+<p class="admonition-title">Tip</p>
+<p>You can learn more about it in the <a href="../deployment/">deployment documentation</a>.</p>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+</body></html>

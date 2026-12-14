@@ -57,6 +57,10 @@ _CALLOUT_KINDS = (
     "quote",
 )
 _WS = re.compile(r"\s+")
+# Block-level tags: when flattened into inline text, separate them by a space.
+_BLOCK_TAGS = frozenset(
+    {"p", "div", "li", "ul", "ol", "table", "tr", "td", "th", "pre", "blockquote", "details"}
+)
 
 
 def _classes(node: LexborNode) -> set[str]:
@@ -74,6 +78,8 @@ def inline_text(node: LexborNode) -> str:
             parts.append(f"`{code}`" if code else "")
         elif child.tag == "br":
             parts.append(" ")
+        elif child.tag in _BLOCK_TAGS:
+            parts.append(f" {inline_text(child)} ")
         elif child.tag != "img":
             parts.append(inline_text(child))
     return _WS.sub(" ", "".join(parts)).strip()
@@ -91,14 +97,22 @@ class _Context:
 
 
 class _Walker:
-    def __init__(self) -> None:
+    def __init__(self, base_url: str) -> None:
+        self._base_url = base_url
         self.elements: list[Element] = []
         self._headings: list[tuple[int, str]] = []  # (level, text) stack
         self._anchor: str | None = None
 
     # -- emit -------------------------------------------------------------------
-    def _emit(self, type_: ElementType, text: str, ctx: _Context, **extra: Any) -> None:
-        if not text.strip():
+    def _emit(
+        self,
+        type_: ElementType,
+        text: str,
+        ctx: _Context,
+        source: LexborNode | None = None,  # node whose <a> links belong to this element
+        **extra: Any,
+    ) -> None:
+        if not text.strip() and type_ is not ElementType.IMAGE:  # images may lack alt text
             return
         attrs = dict(ctx.attrs)
         if self._anchor:
@@ -110,6 +124,7 @@ class _Walker:
                 text=text,
                 heading_path=[t for _, t in self._headings],
                 attrs=attrs,
+                links=_links(source, self._base_url) if source is not None else [],
                 **extra,
             )
         )
@@ -128,9 +143,9 @@ class _Walker:
         elif tag == "p":
             self._paragraph(node, ctx)
         elif tag in {"ul", "ol"}:
-            self._emit(ElementType.LIST, "\n".join(render_list(node)), ctx)
+            self._emit(ElementType.LIST, "\n".join(render_list(node)), ctx, source=node)
         elif tag == "table":
-            self._emit(ElementType.TABLE, render_table(node), ctx)
+            self._emit(ElementType.TABLE, render_table(node), ctx, source=node)
         elif tag == "pre" or "highlight" in classes:
             self._code(node, ctx)
         elif "termy" in classes:
@@ -146,7 +161,7 @@ class _Walker:
         elif "tabbed-set" in classes:
             self._tabs(node, ctx)
         elif tag == "blockquote":
-            self._emit(ElementType.QUOTE, inline_text(node), ctx)
+            self._emit(ElementType.QUOTE, inline_text(node), ctx, source=node)
         elif tag == "img":
             self._image(node, ctx)
         elif tag in {"hr", "br", "-comment"}:
@@ -162,12 +177,12 @@ class _Walker:
             self._headings.pop()
         self._headings.append((level, text))
         self._anchor = node.attributes.get("id") or self._anchor
-        self._emit(ElementType.HEADING, text, ctx, level=level)
+        self._emit(ElementType.HEADING, text, ctx, source=node, level=level)
 
     def _paragraph(self, node: LexborNode, ctx: _Context) -> None:
         text = inline_text(node)
         if text:
-            self._emit(ElementType.PARAGRAPH, text, ctx)
+            self._emit(ElementType.PARAGRAPH, text, ctx, source=node)
         else:  # image-only paragraph
             for img in node.css("img"):
                 self._image(img, ctx)
@@ -177,7 +192,14 @@ class _Walker:
         if pre is None:
             return
         language = "mermaid" if "mermaid" in _classes(pre) else ctx.code_language
-        self._emit(ElementType.CODE, pre.text(deep=True).strip("\n"), ctx, language=language)
+        caption = node.css_first(".filename") if node.tag != "pre" else None
+        self._emit(
+            ElementType.CODE,
+            pre.text(deep=True).strip("\n"),
+            ctx,
+            language=language,
+            attrs={"filename": inline_text(caption)} if caption else {},
+        )
 
     def _callout(self, node: LexborNode, classes: set[str], ctx: _Context) -> None:
         kind = next((k for k in _CALLOUT_KINDS if k in classes), "note")
@@ -186,7 +208,11 @@ class _Walker:
         if title_node:
             title_node.decompose()
         self._emit(
-            ElementType.CALLOUT, render_markdown(node), ctx, attrs={"kind": kind, "title": title}
+            ElementType.CALLOUT,
+            render_markdown(node),
+            ctx,
+            source=node,
+            attrs={"kind": kind, "title": title},
         )
 
     def _tabs(self, node: LexborNode, ctx: _Context) -> None:
@@ -197,9 +223,11 @@ class _Walker:
             self.walk(block, ctx.with_attr("tab", label))
 
     def _image(self, node: LexborNode, ctx: _Context) -> None:
+        src = (node.attributes.get("src") or "").strip()
+        if not src:
+            return
         alt = (node.attributes.get("alt") or "").strip()
-        if alt:
-            self._emit(ElementType.IMAGE, alt, ctx, attrs={"src": node.attributes.get("src")})
+        self._emit(ElementType.IMAGE, alt, ctx, attrs={"src": urljoin(self._base_url, src)})
 
 
 # -- markdown renderers (for blocks that are kept as one element) ---------------
@@ -230,6 +258,7 @@ def render_table(node: LexborNode) -> str:
     rows = [
         [inline_text(cell).replace("|", "\\|") for cell in tr.iter() if cell.tag in {"th", "td"}]
         for tr in node.css("tr")
+        if _owning_table(tr) == node.mem_id  # skip rows of tables nested in a cell
     ]
     rows = [r for r in rows if any(r)]
     if not rows:
@@ -239,6 +268,13 @@ def render_table(node: LexborNode) -> str:
     lines = ["| " + " | ".join(rows[0]) + " |", "|" + " --- |" * width]
     lines += ["| " + " | ".join(r) + " |" for r in rows[1:]]
     return "\n".join(lines)
+
+
+def _owning_table(tr: LexborNode) -> int | None:
+    parent = tr.parent
+    while parent is not None and parent.tag != "table":
+        parent = parent.parent
+    return parent.mem_id if parent is not None else None
 
 
 def render_markdown(node: LexborNode) -> str:
@@ -277,29 +313,35 @@ def _content_root(tree: LexborHTMLParser, extraction: ExtractionConfig) -> Lexbo
 def _links(root: LexborNode, base_url: str) -> list[Link]:
     links: dict[str, Link] = {}
     for a in root.css("a[href]"):
-        url = urljoin(base_url, (a.attributes.get("href") or "").strip())
+        href = (a.attributes.get("href") or "").strip()
+        if href.startswith("#"):  # in-page anchor: not a reference to share
+            continue
+        url = urljoin(base_url, href)
         if urlsplit(url).scheme in {"http", "https"} and url not in links:
             links[url] = Link(url=url, text=inline_text(a))
     return list(links.values())
 
 
-def parse_html(page: RawPage, extraction: ExtractionConfig) -> ParsedDocument:
-    tree = LexborHTMLParser(page.html)
+def content_area(tree: LexborHTMLParser, extraction: ExtractionConfig) -> LexborNode:
+    """The DOM subtree the parser reads: noise stripped, configured removals applied."""
     tree.strip_tags(_NOISE_TAGS)
-
-    head_title = tree.css_first("title")
-    meta_desc = tree.css_first('meta[name="description"]')
-    html_node = tree.css_first("html")
-
     root = _content_root(tree, extraction)
     if root is None:
-        raise ValueError(f"{page.url}: no <body> to parse")
+        raise ValueError("no <body> to parse")
     for selector in extraction.remove_selectors:
         for node in root.css(selector):
             node.decompose()
+    return root
 
-    links = _links(root, page.final_url)
-    walker = _Walker()
+
+def parse_html(page: RawPage, extraction: ExtractionConfig) -> ParsedDocument:
+    tree = LexborHTMLParser(page.html)
+    head_title = tree.css_first("title")
+    meta_desc = tree.css_first('meta[name="description"]')
+    html_node = tree.css_first("html")
+    root = content_area(tree, extraction)
+
+    walker = _Walker(base_url=page.final_url)
     walker.walk(root, _Context())
 
     h1 = next((e.text for e in walker.elements if e.level == 1), None)
@@ -312,7 +354,6 @@ def parse_html(page: RawPage, extraction: ExtractionConfig) -> ParsedDocument:
         description=(meta_desc.attributes.get("content") or None) if meta_desc else None,
         language=html_node.attributes.get("lang") if html_node else None,
         elements=walker.elements,
-        links=links,
         html_hash=page.html_hash,
         parser=PARSER_VERSION,
     )

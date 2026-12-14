@@ -50,6 +50,31 @@ class ExtractionConfig(BaseModel):
     remove_selectors: list[str] = Field(default_factory=list)
 
 
+class DropRule(BaseModel):
+    """Drop every element whose ``<details>`` summary matches this regex."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    details: str
+
+    @field_validator("details")
+    @classmethod
+    def _must_compile(cls, pattern: str) -> str:
+        try:
+            re.compile(pattern)
+        except re.error as exc:
+            raise ValueError(f"invalid regex {pattern!r}: {exc}") from exc
+        return pattern
+
+
+class CleaningConfig(BaseModel):
+    """Site-specific cleaning; generic cleaning always runs regardless."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    drop_elements: list[DropRule] = Field(default_factory=list)
+
+
 class SiteConfig(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -64,6 +89,7 @@ class SiteConfig(BaseModel):
     respect_robots_txt: bool = True
     crawl: CrawlConfig = Field(default_factory=CrawlConfig)
     extraction: ExtractionConfig = Field(default_factory=ExtractionConfig)
+    cleaning: CleaningConfig = Field(default_factory=CleaningConfig)
 
     @field_validator("include_patterns", "exclude_patterns")
     @classmethod
@@ -95,15 +121,19 @@ class SiteConfig(BaseModel):
 
     def is_in_scope(self, url: str) -> bool:
         """True if ``url`` belongs to this site and passes include/exclude rules."""
-        parsed = urlparse(url)
-        if parsed.scheme not in {"http", "https"}:
-            return False
-        host = parsed.hostname or ""
-        if not any(host == d or host.endswith("." + d) for d in self.allowed_domains):
+        if not self.is_own_host(url):
             return False
         if any(r.search(url) for r in self._exclude_re):
             return False
         return not self._include_re or any(r.search(url) for r in self._include_re)
+
+    def is_own_host(self, url: str) -> bool:
+        """True if ``url`` is http(s) on one of the site's allowed domains."""
+        parsed = urlparse(url)
+        if parsed.scheme not in {"http", "https"}:
+            return False
+        host = parsed.hostname or ""
+        return any(host == d or host.endswith("." + d) for d in self.allowed_domains)
 
 
 def load_site_config(path: Path) -> SiteConfig:

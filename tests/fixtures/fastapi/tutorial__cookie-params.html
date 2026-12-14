@@ -1,0 +1,125 @@
+<!doctype html>
+<!-- source: https://fastapi.tiangolo.com/tutorial/cookie-params/ (fetched 2026-12-14) -->
+<html lang="en"><head><title>Cookie Parameters - FastAPI</title></head><body>
+<article class="md-content__inner md-typeset">
+                
+                  
+
+  
+  
+
+
+<h1 id="cookie-parameters">Cookie Parameters<a class="headerlink" href="#cookie-parameters" title="Permanent link">¶</a></h1>
+<details>
+<summary>AI coding agents</summary>
+<p>Use the official FastAPI skill for your installed version. Install it from your project directory:</p>
+<div class="highlight"><pre><span></span><code><span id="__span-0-1">uvx<span class="w"> </span>library-skills
+</span></code></pre></div>
+<p>See <a href="../../ai-development/">Develop with AI</a>.</p>
+</details>
+<p>You can define Cookie parameters the same way you define <code>Query</code> and <code>Path</code> parameters.</p>
+<h2 id="import-cookie">Import <code>Cookie</code><a class="headerlink" href="#import-cookie" title="Permanent link">¶</a></h2>
+<p>First import <code>Cookie</code>:</p>
+<div class="highlight"><pre><span></span><code><span id="__span-1-1"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Annotated</span>
+</span><span id="__span-1-2">
+</span><span id="__span-1-3"><span class="hll"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">Cookie</span><span class="p">,</span> <span class="n">FastAPI</span>
+</span></span><span id="__span-1-4">
+</span><span id="__span-1-5"><span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
+</span><span id="__span-1-6">
+</span><span id="__span-1-7">
+</span><span id="__span-1-8"><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/items/"</span><span class="p">)</span>
+</span><span id="__span-1-9"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">read_items</span><span class="p">(</span><span class="n">ads_id</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">Cookie</span><span class="p">()]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
+</span><span id="__span-1-10">    <span class="k">return</span> <span class="p">{</span><span class="s2">"ads_id"</span><span class="p">:</span> <span class="n">ads_id</span><span class="p">}</span>
+</span></code></pre></div>
+<details>
+<summary>🤓 Other versions and variants</summary>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:1"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio"><div class="tabbed-labels"><label for="__tabbed_1_1">non-Annotated</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="admonition tip">
+<p class="admonition-title">Tip</p>
+<p>Prefer to use the <code>Annotated</code> version if possible.</p>
+</div>
+<div class="highlight"><pre><span></span><code><span id="__span-2-1"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">Cookie</span><span class="p">,</span> <span class="n">FastAPI</span>
+</span><span id="__span-2-2">
+</span><span id="__span-2-3"><span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
+</span><span id="__span-2-4">
+</span><span id="__span-2-5">
+</span><span id="__span-2-6"><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/items/"</span><span class="p">)</span>
+</span><span id="__span-2-7"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">read_items</span><span class="p">(</span><span class="n">ads_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Cookie</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">)):</span>
+</span><span id="__span-2-8">    <span class="k">return</span> <span class="p">{</span><span class="s2">"ads_id"</span><span class="p">:</span> <span class="n">ads_id</span><span class="p">}</span>
+</span></code></pre></div>
+</div>
+</div>
+</div>
+</details>
+<h2 id="declare-cookie-parameters">Declare <code>Cookie</code> parameters<a class="headerlink" href="#declare-cookie-parameters" title="Permanent link">¶</a></h2>
+<p>Then declare the cookie parameters using the same structure as with <code>Path</code> and <code>Query</code>.</p>
+<p>You can define the default value as well as all the extra validation or annotation parameters:</p>
+<div class="highlight"><pre><span></span><code><span id="__span-3-1"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Annotated</span>
+</span><span id="__span-3-2">
+</span><span id="__span-3-3"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">Cookie</span><span class="p">,</span> <span class="n">FastAPI</span>
+</span><span id="__span-3-4">
+</span><span id="__span-3-5"><span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
+</span><span id="__span-3-6">
+</span><span id="__span-3-7">
+</span><span id="__span-3-8"><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/items/"</span><span class="p">)</span>
+</span><span id="__span-3-9"><span class="hll"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">read_items</span><span class="p">(</span><span class="n">ads_id</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">Cookie</span><span class="p">()]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
+</span></span><span id="__span-3-10">    <span class="k">return</span> <span class="p">{</span><span class="s2">"ads_id"</span><span class="p">:</span> <span class="n">ads_id</span><span class="p">}</span>
+</span></code></pre></div>
+<details>
+<summary>🤓 Other versions and variants</summary>
+<div class="tabbed-set tabbed-alternate" data-tabs="2:1"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio"><div class="tabbed-labels"><label for="__tabbed_2_1">non-Annotated</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="admonition tip">
+<p class="admonition-title">Tip</p>
+<p>Prefer to use the <code>Annotated</code> version if possible.</p>
+</div>
+<div class="highlight"><pre><span></span><code><span id="__span-4-1"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">Cookie</span><span class="p">,</span> <span class="n">FastAPI</span>
+</span><span id="__span-4-2">
+</span><span id="__span-4-3"><span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
+</span><span id="__span-4-4">
+</span><span id="__span-4-5">
+</span><span id="__span-4-6"><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/items/"</span><span class="p">)</span>
+</span><span id="__span-4-7"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">read_items</span><span class="p">(</span><span class="n">ads_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Cookie</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">)):</span>
+</span><span id="__span-4-8">    <span class="k">return</span> <span class="p">{</span><span class="s2">"ads_id"</span><span class="p">:</span> <span class="n">ads_id</span><span class="p">}</span>
+</span></code></pre></div>
+</div>
+</div>
+</div>
+</details>
+<div class="admonition note">
+<p class="admonition-title">Technical Details</p>
+<p><code>Cookie</code> is a "sister" class of <code>Path</code> and <code>Query</code>. It also inherits from the same common <code>Param</code> class.</p>
+<p>But remember that when you import <code>Query</code>, <code>Path</code>, <code>Cookie</code> and others from <code>fastapi</code>, those are actually functions that return special classes.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>To declare cookies, you need to use <code>Cookie</code>, because otherwise the parameters would be interpreted as query parameters.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Have in mind that, as <strong>browsers handle cookies</strong> in special ways and behind the scenes, they <strong>don't</strong> easily allow <strong>JavaScript</strong> to touch them.</p>
+<p>If you go to the <strong>API docs UI</strong> at <code>/docs</code> you will be able to see the <strong>documentation</strong> for cookies for your <em>path operations</em>.</p>
+<p>But even if you <strong>fill the data</strong> and click "Execute", because the docs UI works with <strong>JavaScript</strong>, the cookies won't be sent, and you will see an <strong>error</strong> message as if you didn't write any values.</p>
+</div>
+<h2 id="recap">Recap<a class="headerlink" href="#recap" title="Permanent link">¶</a></h2>
+<p>Declare cookies with <code>Cookie</code>, using the same common pattern as <code>Query</code> and <code>Path</code>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+</body></html>

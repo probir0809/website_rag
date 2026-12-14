@@ -31,6 +31,9 @@ class Settings(BaseSettings):
     # Matryoshka truncation: 768 keeps quality high and the free Qdrant tier roomy.
     embedding_dim: int = Field(default=768, alias="EMBEDDING_DIM", gt=0)
 
+    # Vision model for layout-aware image captioning (enrich stage).
+    caption_model: str = Field(default="gemini-3.5-flash-lite", alias="CAPTION_MODEL")
+
     # --- Qdrant --------------------------------------------------------------
     qdrant_url: str = Field(alias="QDRANT_CLUSTER_ENDPOINT")
     qdrant_api_key: SecretStr = Field(alias="QDRANT_API_KEY")

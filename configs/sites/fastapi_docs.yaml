@@ -41,3 +41,12 @@ extraction:
     - 'a.headerlink'          # "¶" permalink anchors inside headings
     - '.md-source-file'       # "last updated" footer
     - '.md-feedback'          # "was this page helpful?"
+    - '.fastapi-sponsors'     # sponsor logo cards (home page)
+
+cleaning:
+  # Generic cleaning already removes the "AI coding agents" box (repeated on
+  # every page). These blocks differ per page, so they need explicit rules.
+  drop_elements:
+    - details: '^🤓 Other versions and variants$'   # same code for older Python versions
+    - details: '^👀 Full file preview$'             # repeats snippets already on the page
+    - details: '^Source code in '                   # library source dumps in API reference

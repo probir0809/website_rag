@@ -5,7 +5,7 @@ website into a clean, semantically chunked, hybrid-searchable Qdrant index that
 powers a per-website chatbot.
 
 ```
-discover → fetch → parse (layout-aware) → clean → chunk (structure + semantic) → embed → Qdrant
+discover → fetch → parse (layout-aware) → clean → enrich (image captions) → chunk (structure + semantic) → embed → Qdrant
 ```
 
 > 🚧 Work in progress. Full architecture, design decisions and retrieval
@@ -19,7 +19,9 @@ discover → fetch → parse (layout-aware) → clean → chunk (structure + sem
 | Discovery (sitemap, robots.txt + Content-Signal) & polite async fetching | ✅ |
 | JS rendering only when content needs it (Playwright), with per-page reason | ✅ |
 | Layout-aware HTML parsing (typed element tree) | ✅ |
-| Cleaning & de-duplication | ⏳ |
+| Cleaning: generic rules + per-site YAML rules, every drop counted | ✅ |
+| Parse/clean evaluation: word recall & precision, structure checks, golden pages, review files | ✅ |
+| Layout-aware image captioning (Gemini vision + section context, cached, SVG rasterised) | ✅ |
 | Structure-first semantic chunking | ⏳ |
 | Gemini embeddings + Qdrant hybrid indexing (idempotent, incremental) | ⏳ |
 | Retrieval evaluation | ⏳ |
@@ -34,6 +36,8 @@ uv run ragingest sites show fastapi_docs
 uv run playwright install chromium-headless-shell   # only needed for JS-rendered sites
 uv run ragingest crawl fastapi_docs                 # → data/raw/fastapi_docs/
 uv run ragingest parse fastapi_docs                 # → data/parsed/fastapi_docs/
+uv run ragingest clean fastapi_docs                 # → data/clean/fastapi_docs/
+uv run ragingest enrich fastapi_docs                # → data/enriched/fastapi_docs/
 ```
 
 Without uv: `pip install -r requirements.txt && pip install -e .` (Python 3.12+).

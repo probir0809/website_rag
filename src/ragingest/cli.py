@@ -128,10 +128,59 @@ def parse(site: SiteArg) -> None:
     for type_, n in report.elements.most_common():
         table.add_row(f"  {type_} elements", str(n))
     table.add_row("Empty documents", str(len(report.empty_documents)))
+    table.add_row("Word recall (mean)", f"{report.mean_recall:.4f}")
+    table.add_row("Word precision (mean)", f"{report.mean_precision:.4f}")
+    table.add_row("Pages flagged for review", str(len(report.flagged)))
     table.add_row("Failed", f"[red]{len(report.failures)}[/red]" if report.failures else "0")
     console.print(table)
+    for q in report.flagged:
+        console.print(
+            f"[yellow]⚑[/yellow] {q.url}  recall={q.recall} precision={q.precision}"
+            + (f" structure={q.structure}" if q.structure else "")
+        )
     for f in report.failures[:10]:
         console.print(f"[red]✗[/red] {f.url}: {f.error}")
+
+
+@app.command()
+def clean(site: SiteArg) -> None:
+    """Clean parsed documents with generic + site rules (data/clean/<site_id>/)."""
+    _bootstrap()
+    from ragingest.stages.clean import clean_site
+
+    report = clean_site(_load_site_or_exit(site), get_settings())
+    table = Table(title=f"Clean report: {report.site_id}  ({report.duration_s:.1f}s)")
+    table.add_column("Metric")
+    table.add_column("Value", justify="right")
+    table.add_row("Documents", f"{report.documents_in} → [green]{report.documents_out}[/green]")
+    table.add_row("Elements", f"{report.elements_in} → [green]{report.elements_out}[/green]")
+    for reason, n in report.elements_dropped.most_common():
+        table.add_row(f"  dropped: {reason}", str(n))
+    for url, reason in report.documents_dropped.items():
+        table.add_row(f"  page dropped: {url}", reason)
+    console.print(table)
+    console.print(
+        f"Review files (one per page, with live links): [bold]{report.review_dir}/[/bold]"
+    )
+
+
+@app.command()
+def enrich(site: SiteArg) -> None:
+    """Caption images with Gemini using their layout context (data/enriched/<site_id>/)."""
+    _bootstrap()
+    from ragingest.stages.enrich import enrich_site
+
+    report = asyncio.run(enrich_site(_load_site_or_exit(site), get_settings()))
+    table = Table(title=f"Enrich report: {report.site_id}  ({report.duration_s:.1f}s)")
+    table.add_column("Images")
+    table.add_column("Count", justify="right")
+    for status, n in report.images.most_common():
+        table.add_row(status, str(n))
+    console.print(table)
+    console.print(f"Model: {report.caption_model}")
+    for src, err in list(report.failures.items())[:10]:
+        console.print(f"[red]✗[/red] {src}: {err}")
+    console.print(f"Caption review: [bold]{report.review_file}[/bold]")
 
 
 def _load_site_or_exit(site: str) -> SiteConfig:

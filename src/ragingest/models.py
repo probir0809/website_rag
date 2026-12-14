@@ -63,6 +63,12 @@ class ElementType(StrEnum):
     IMAGE = "image"  # alt text / caption only
 
 
+class Link(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+    url: str
+    text: str
+
+
 class Element(BaseModel):
     """One layout block of a page, in reading order."""
 
@@ -74,12 +80,7 @@ class Element(BaseModel):
     level: int | None = None  # heading level 1-6
     language: str | None = None  # code language, if known
     attrs: dict[str, Any] = Field(default_factory=dict)  # e.g. callout kind, image src
-
-
-class Link(BaseModel):
-    model_config = ConfigDict(extra="forbid", frozen=True)
-    url: str
-    text: str
+    links: list[Link] = Field(default_factory=list)  # hyperlinks inside this block, for citations
 
 
 class ParsedDocument(_Contract):
@@ -90,7 +91,6 @@ class ParsedDocument(_Contract):
     description: str | None = None
     language: str | None = None
     elements: list[Element]
-    links: list[Link] = Field(default_factory=list)  # outgoing, for discovery + metadata
     html_hash: str  # ties the document back to the exact fetched bytes
     parser: str  # e.g. "html-dom/1", "docling/2.x"
     parsed_at: datetime = Field(default_factory=utcnow)
