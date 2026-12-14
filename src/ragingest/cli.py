@@ -183,6 +183,29 @@ def enrich(site: SiteArg) -> None:
     console.print(f"Caption review: [bold]{report.review_file}[/bold]")
 
 
+@app.command()
+def chunk(site: SiteArg) -> None:
+    """Split enriched documents into structure-first chunks (data/chunks/<site_id>/)."""
+    _bootstrap()
+    from ragingest.stages.chunk import chunk_site
+
+    report = chunk_site(_load_site_or_exit(site), get_settings())
+    table = Table(title=f"Chunk report: {report.site_id}  ({report.duration_s:.1f}s)")
+    table.add_column("Metric")
+    table.add_column("Value", justify="right")
+    table.add_row("Documents", str(report.documents))
+    table.add_row("Chunks", str(report.chunks))
+    for name, value in report.tokens.items():
+        table.add_row(f"  tokens {name}", f"{value:g}")
+    for bucket, n in report.size_buckets.items():
+        table.add_row(f"  {bucket} tokens", str(n))
+    console.print(table)
+    console.print(f"Target {report.target_tokens}, hard cap {report.hard_tokens} tokens")
+    for url, n in list(report.over_hard.items())[:10]:
+        console.print(f"[yellow]over cap[/yellow] {n} tokens: {url}")
+    console.print(f"Chunk review files: [bold]{report.review_dir}/[/bold]")
+
+
 def _load_site_or_exit(site: str) -> SiteConfig:
     try:
         return resolve_site(site, get_settings().sites_dir)

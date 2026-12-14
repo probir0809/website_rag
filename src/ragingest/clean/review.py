@@ -30,7 +30,8 @@ def _context(e: Element) -> str:
     return f"*({'; '.join(notes)})*\n\n" if notes else ""
 
 
-def render_element(e: Element) -> str:
+def render_element(e: Element, *, for_embedding: bool = False) -> str:
+    """Markdown for one element. ``for_embedding`` leaves out every URL (links, image src)."""
     if e.type is ElementType.HEADING:
         body = f"{'#' * (e.level or 2)} {e.text}"
     elif e.type is ElementType.CODE:
@@ -40,11 +41,13 @@ def render_element(e: Element) -> str:
         body = f"> **{e.attrs.get('title', 'Note')}** ({e.attrs.get('kind', 'note')})\n>\n{quoted}"
     elif e.type is ElementType.QUOTE:
         body = f"> {e.text}"
+    elif e.type is ElementType.IMAGE and for_embedding:
+        body = f"Image: {e.text}"
     elif e.type is ElementType.IMAGE:
         body = f"![{e.text}]({e.attrs.get('src', '')})"
     else:  # paragraph, list, table are already markdown
         body = e.text
-    if e.links:
+    if e.links and not for_embedding:
         body += "\n\n🔗 " + " · ".join(f"[{lnk.text or lnk.url}]({lnk.url})" for lnk in e.links)
     return _context(e) + body
 

@@ -3,8 +3,8 @@ import json
 from pathlib import Path
 
 from ragingest.ids import bytes_hash, doc_id_for
-from ragingest.models import ParsedDocument, RawPage
-from ragingest.storage.store import parsed_store, raw_store
+from ragingest.models import Chunk, ChunkedDocument, ElementType, ParsedDocument, RawPage
+from ragingest.storage.store import chunked_store, parsed_store, raw_store
 
 URL = "https://ex.com/page/"
 
@@ -44,3 +44,33 @@ def test_raw_pages_are_gzipped(tmp_path: Path) -> None:
     assert json.loads(gzip.decompress(path.read_bytes()))["html"] == "<p>hi</p>"
     assert list(store) == [page]
     assert not list(path.parent.glob("*.tmp"))  # atomic write leaves no temp files
+
+
+def test_chunked_documents_round_trip(tmp_path: Path) -> None:
+    store = chunked_store(tmp_path, "ex")
+    chunk = Chunk(
+        chunk_id="c",
+        doc_id="d",
+        site_id="ex",
+        url=URL,
+        title="Page",
+        chunk_index=0,
+        heading_path=["Page"],
+        text="hi",
+        embed_text="Page\n\nhi",
+        element_types=[ElementType.PARAGRAPH],
+        token_count=3,
+        content_hash="h",
+        anchor="top",
+    )
+    doc = ChunkedDocument(
+        doc_id="d",
+        site_id="ex",
+        url=URL,
+        title="Page",
+        content_hash="h",
+        chunker="t",
+        chunks=[chunk],
+    )
+    store.save(doc)
+    assert list(store) == [doc]  # computed fields (section_url) must not break reloading

@@ -1,11 +1,11 @@
 # ragingest
 
 Production-grade, **layout-aware website ingestion pipeline** for RAG: turn any
-website into a clean, semantically chunked, hybrid-searchable Qdrant index that
+website into a clean, structure-aware chunked, hybrid-searchable Qdrant index that
 powers a per-website chatbot.
 
 ```
-discover → fetch → parse (layout-aware) → clean → enrich (image captions) → chunk (structure + semantic) → embed → Qdrant
+discover → fetch → parse (layout-aware) → clean → enrich (image captions) → chunk (structure-first) → embed → Qdrant
 ```
 
 > 🚧 Work in progress. Full architecture, design decisions and retrieval
@@ -22,7 +22,7 @@ discover → fetch → parse (layout-aware) → clean → enrich (image captions
 | Cleaning: generic rules + per-site YAML rules, every drop counted | ✅ |
 | Parse/clean evaluation: word recall & precision, structure checks, golden pages, review files | ✅ |
 | Layout-aware image captioning (Gemini vision + section context, cached, SVG rasterised) | ✅ |
-| Structure-first semantic chunking | ⏳ |
+| Structure-first chunking (300–500 tokens, code/tables kept whole, lead-ins kept with what they introduce) | ✅ |
 | Gemini embeddings + Qdrant hybrid indexing (idempotent, incremental) | ⏳ |
 | Retrieval evaluation | ⏳ |
 
@@ -38,6 +38,7 @@ uv run ragingest crawl fastapi_docs                 # → data/raw/fastapi_docs/
 uv run ragingest parse fastapi_docs                 # → data/parsed/fastapi_docs/
 uv run ragingest clean fastapi_docs                 # → data/clean/fastapi_docs/
 uv run ragingest enrich fastapi_docs                # → data/enriched/fastapi_docs/
+uv run ragingest chunk fastapi_docs                 # → data/chunks/fastapi_docs/
 ```
 
 Without uv: `pip install -r requirements.txt && pip install -e .` (Python 3.12+).

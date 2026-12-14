@@ -130,6 +130,18 @@ class Chunk(_Contract):
         return f"{self.url}#{self.anchor}" if self.anchor else self.url
 
 
+class ChunkedDocument(_Contract):
+    """All chunks of one page, stored together (one file per page)."""
+
+    doc_id: str
+    site_id: str
+    url: str
+    title: str
+    content_hash: str  # of the source document
+    chunker: str  # e.g. "structure/1"
+    chunks: list[Chunk]
+
+
 # ----------------------------------------------------------------- run state ---
 
 

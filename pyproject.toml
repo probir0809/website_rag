@@ -18,6 +18,7 @@ dependencies = [
     "pyyaml>=6.0.4",
     "qdrant-client>=1.20.1",
     "selectolax>=1.0.2",
+    "sentencepiece>=0.2.3",
     "typer>=0.29.3",
 ]
 
